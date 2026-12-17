@@ -23,8 +23,9 @@ jobs:
       - name: Testes e cobertura
         run: ./mvnw -B verify
       - name: Cobertura no resumo do CI
-        # Colunas 8 e 9 do jacoco.csv: linhas não cobertas e cobertas
-        run: awk -F, 'NR > 1 { m += $8; c += $9 } END { printf "Cobertura de linhas: %.1f%%\n", 100 * c / (m + c) }' target/site/jacoco/jacoco.csv >> "$GITHUB_STEP_SUMMARY"
+        # Colunas 8 e 9 do jacoco.csv: linhas não cobertas e cobertas. O "run: |" deixa o ": " do texto fora da leitura do YAML.
+        run: |
+          awk -F, 'NR > 1 { m += $8; c += $9 } END { printf "Cobertura de linhas: %.1f%%\n", 100 * c / (m + c) }' target/site/jacoco/jacoco.csv >> "$GITHUB_STEP_SUMMARY"
 
   docker:
     name: Imagem Docker
