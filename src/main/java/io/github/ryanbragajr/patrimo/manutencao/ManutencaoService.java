@@ -9,6 +9,7 @@ import io.github.ryanbragajr.patrimo.emprestimo.EmprestimoRepository;
 import io.github.ryanbragajr.patrimo.erro.ConflitoException;
 import io.github.ryanbragajr.patrimo.erro.NaoEncontradoException;
 import io.github.ryanbragajr.patrimo.erro.RegraVioladaException;
+import io.github.ryanbragajr.patrimo.reserva.ReservaService;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
@@ -26,13 +27,15 @@ public class ManutencaoService {
     private final ManutencaoRepository manutencoes;
     private final AtivoRepository ativos;
     private final EmprestimoRepository emprestimos;
+    private final ReservaService reservas;
     private final Clock relogio;
 
     public ManutencaoService(ManutencaoRepository manutencoes, AtivoRepository ativos,
-            EmprestimoRepository emprestimos, Clock relogio) {
+            EmprestimoRepository emprestimos, ReservaService reservas, Clock relogio) {
         this.manutencoes = manutencoes;
         this.ativos = ativos;
         this.emprestimos = emprestimos;
+        this.reservas = reservas;
         this.relogio = relogio;
     }
 
@@ -59,6 +62,8 @@ public class ManutencaoService {
         // Escolha 1 do Ryan: quebrou com a pessoa, vai direto para o conserto, e o empréstimo fecha sozinho
         emprestimos.findByAtivoIdAndDevolvidoEmIsNull(ativo.getId())
                 .ifPresent(emprestimo -> emprestimo.encerrar(agora, "foi para o conserto"));
+        // O mesmo vale para o item reservável retirado; as reservas futuras continuam (ele pode voltar a tempo)
+        reservas.encerrarRetirada(ativo, "foi para o conserto", agora);
         Manutencao nova = new Manutencao(ativo, agora, dados.problema().strip(), Texto.limpoOuNulo(dados.fornecedor()));
         return ManutencaoResponse.de(manutencoes.save(nova));
     }
@@ -75,6 +80,7 @@ public class ManutencaoService {
             ativo.mudarStatus(StatusAtivo.DISPONIVEL, "fechar o conserto");
         } else {
             ativo.darBaixa(MotivoBaixa.SEM_CONSERTO, null, agora);
+            reservas.cancelarPendentes(ativo, "o item recebeu baixa", agora);
         }
         // 2 casas, igual à coluna numeric(14,2) (o @Digits do pedido garante que não há arredondamento)
         BigDecimal custo = dados.custo() == null ? null : dados.custo().setScale(2);

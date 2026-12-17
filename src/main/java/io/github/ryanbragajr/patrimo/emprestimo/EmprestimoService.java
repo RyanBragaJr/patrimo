@@ -62,6 +62,10 @@ public class EmprestimoService {
         // Id no corpo que não existe é 422 (pedido errado), como a categoria do ativo; 404 fica para o id da URL
         Ativo ativo = ativos.findById(dados.ativoId())
                 .orElseThrow(() -> new RegraVioladaException("O ativo " + dados.ativoId() + " não existe."));
+        if (ativo.isReservavel()) {
+            throw new RegraVioladaException(
+                    "O " + ativo.getCodigo() + " é de uso compartilhado: ele sai por reserva, não por empréstimo.");
+        }
         Pessoa pessoa = pessoas.findById(dados.pessoaId())
                 .orElseThrow(() -> new RegraVioladaException("A pessoa " + dados.pessoaId() + " não existe."));
         ativo.mudarStatus(StatusAtivo.EM_USO, "emprestar");

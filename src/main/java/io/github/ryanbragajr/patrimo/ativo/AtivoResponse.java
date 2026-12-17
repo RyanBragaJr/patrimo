@@ -17,6 +17,7 @@ public record AtivoResponse(
         LocalDate dataAquisicao,
         BigDecimal valorAquisicao,
         StatusAtivo status,
+        boolean reservavel,
         String localizacao,
         Instant criadoEm,
         Baixa baixa) {
@@ -40,6 +41,7 @@ public record AtivoResponse(
                 ativo.getDataAquisicao(),
                 ativo.getValorAquisicao(),
                 ativo.getStatus(),
+                ativo.isReservavel(),
                 ativo.getLocalizacao(),
                 ativo.getCriadoEm(),
                 baixa);

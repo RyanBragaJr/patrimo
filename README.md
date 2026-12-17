@@ -3,7 +3,7 @@
 **Acervo patrimonial**: o sistema que uma empresa usa para controlar os seus bens, de notebooks, TVs, impressoras e celulares a móveis, eletrodomésticos, carros e motos.
 
 > [!NOTE]
-> Em construção, na **fase 2 de 7**. A API já cadastra ativos e pessoas, empresta, manda para o conserto, dá baixa e mostra a linha do tempo de cada item. Reservas sem conflito, depreciação, etiquetas com QR code, login e a interface em React chegam nas próximas fases.
+> Em construção, na **fase 3 de 7**. A API já cadastra ativos e pessoas, empresta, reserva sem conflito, manda para o conserto, dá baixa e mostra a linha do tempo de cada item. Depreciação, etiquetas com QR code, login e a interface em React chegam nas próximas fases.
 
 ## O que já funciona
 
@@ -11,9 +11,10 @@
 - Oito categorias. Carros e motos exigem placa, que entra padronizada (`rio-2a18` vira `RIO2A18`) e não se repete.
 - Lista com filtros (categoria, status, busca por nome, código ou placa), paginação e ordenação por uma lista fixa de campos.
 - **Empréstimos** com devolução prevista opcional e a lista dos atrasados. O "hoje" é o dia de São Paulo, não o do servidor.
+- **Reservas** de carros e itens compartilhados por horário, **sem reserva dupla**: quem garante é o próprio banco. Tem a lista do que está livre num horário (`GET /api/ativos/disponiveis`) e a agenda de cada item.
 - **Consertos** com fornecedor, custo e resultado. Sem conserto, o item recebe baixa sozinho.
 - **Baixa** com motivo (venda, descarte, perda, roubo). É definitiva, e o item continua no banco por causa do histórico.
-- **Linha do tempo** de cada item (`GET /api/ativos/{id}/historico`), com o custo total dos consertos.
+- **Linha do tempo** de cada item (`GET /api/ativos/{id}/historico`), com empréstimos, retiradas de reserva, consertos e o custo total deles.
 - Erros sempre no mesmo formato, o **ProblemDetail (RFC 9457)**, com mensagens em português:
 
   ```json
@@ -45,6 +46,34 @@ Só um pode levar. Duas travas garantem isso:
 
 Um teste dispara 10 empréstimos do mesmo notebook ao mesmo tempo e confere que só 1 deu certo e os outros 9 receberam 409.
 
+### Reserva dupla barrada pelo banco
+
+Um item marcado como reservável (o carro da frota, o notebook da sala de reunião) só sai por reserva, nunca por empréstimo. Duas reservas ativas do mesmo item não podem se sobrepor, e quem garante isso é uma *exclusion constraint* do Postgres:
+
+```sql
+CONSTRAINT reserva_sem_conflito EXCLUDE USING gist (
+    ativo_id WITH =,
+    tstzrange(inicio, bloqueado_ate) WITH &&
+) WHERE (status = 'ATIVA')
+```
+
+- É um "UNIQUE" com operadores: mesmo item (`=`) e intervalos que se sobrepõem (`&&`). O `btree_gist` deixa os dois no mesmo índice.
+- `bloqueado_ate` é o fim mais a folga entre reservas, gravado na criação. A folga não é calculada dentro da constraint porque o Postgres só aceita expressões imutáveis ali, e somar um intervalo a um `timestamptz` depende do fuso.
+- Cancelar ou devolver cedo libera o horário, porque só as reservas ativas contam.
+- Um horário ocupado devolve 409 com a reserva que ocupa, no campo `conflito`.
+
+Um teste insere duas reservas sobrepostas direto por SQL, sem passar pelo Java, e o Postgres recusa a segunda (erro `23P01`). Outro dispara 10 reservas do mesmo horário ao mesmo tempo: o banco termina com 1.
+
+Esse teste de corrida achou um caso que o de unidade não achava. Diferente do índice único, a exclusion constraint grava no índice **antes** de procurar conflito. Com dois INSERTs ao mesmo tempo, cada um encontra a entrada do outro e espera por ela, e o Postgres desfaz um deles com `deadlock detected` (`40P01`), não com o erro da constraint. A primeira versão devolvia 500 nesse caso; agora os dois erros viram o mesmo 409.
+
+A política de reserva:
+
+| Regra | Valor |
+|---|---|
+| Duração máxima | 3 dias |
+| Antecedência máxima | 30 dias |
+| Folga entre uma reserva e a próxima | 30 min (abastecer, limpar) |
+
 ## Como rodar
 
 Só precisa do Docker:
@@ -69,11 +98,11 @@ Precisa do Java 21 e do Docker. O Maven vem junto, pelo wrapper (`mvnw`; no Wind
 
 | Camada | Ferramentas | Exemplo do que é testado |
 |---|---|---|
-| Regras, sem banco | JUnit 5, Mockito, AssertJ | as 16 combinações da tabela de status; item emprestado que vai para o conserto fecha o empréstimo |
+| Regras, sem banco | JUnit 5, Mockito, AssertJ | as 16 combinações da tabela de status; os limites da política de reserva (3 dias exatos passam, 1 minuto a mais não) |
 | HTTP | `@WebMvcTest`, MockMvc | campo inválido devolve 400 com o nome de cada campo |
-| Ponta a ponta | Testcontainers + PostgreSQL 19 | o ciclo inteiro de um notebook até a baixa, com a linha do tempo em ordem; 10 empréstimos simultâneos do mesmo item |
+| Ponta a ponta | Testcontainers + PostgreSQL 19 | o ciclo inteiro de um notebook até a baixa; a folga entre reservas; 10 empréstimos e 10 reservas simultâneos do mesmo item |
 
-São 89 testes, com 98% das linhas e 93% dos ramos cobertos (JaCoCo). O CI roda tudo a cada push.
+São 123 testes, com 99% das linhas e 95% dos ramos cobertos (JaCoCo). O CI roda tudo a cada push.
 
 Os relógios dos testes de unidade são parados (`Clock.fixed`). Um deles marca 23h de 10/03 em São Paulo, que já é 11/03 no servidor (UTC), e confere que um empréstimo que vence no dia 10 ainda não aparece como atrasado.
 
@@ -85,7 +114,6 @@ Java 21 · Spring Boot 4.2 (Web MVC, Data JPA, Validation) · PostgreSQL 19 · F
 
 ## Próximas fases
 
-3. Reservas de carros e itens compartilhados **sem reserva dupla**, garantida pelo próprio banco (*exclusion constraint* do Postgres)
 4. Depreciação e etiquetas com QR code
 5. Login e permissões (Spring Security)
 6. Interface em React

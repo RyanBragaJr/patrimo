@@ -52,6 +52,9 @@ public class Ativo {
 
     private String localizacao;
 
+    // Reservável só sai por reserva, nunca por empréstimo
+    private boolean reservavel;
+
     // Trava otimista: se duas pessoas editarem o mesmo item ao mesmo tempo, a segunda gravação falha em vez de apagar a primeira
     @Version
     private long version;
@@ -164,6 +167,14 @@ public class Ativo {
 
     public void setLocalizacao(String localizacao) {
         this.localizacao = localizacao;
+    }
+
+    public boolean isReservavel() {
+        return reservavel;
+    }
+
+    public void setReservavel(boolean reservavel) {
+        this.reservavel = reservavel;
     }
 
     public Instant getCriadoEm() {

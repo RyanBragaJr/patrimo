@@ -45,7 +45,7 @@ class AtivoServiceTest {
 
     private static AtivoRequest pedido(long categoriaId, String placa) {
         return new AtivoRequest(" Item de teste ", categoriaId, "   ", null, null, placa,
-                LocalDate.of(2025, 3, 10), new BigDecimal("4500.00"), " Sala 2 ");
+                LocalDate.of(2025, 3, 10), new BigDecimal("4500.00"), " Sala 2 ", null);
     }
 
     private static Ativo ativoComId(long id) {

@@ -60,6 +60,18 @@ class EmprestimoServiceTest {
     }
 
     @Test
+    void itemReservavelNaoSaiPorEmprestimo() {
+        Ativo carro = AtivoDeTeste.com(7L, DISPONIVEL);
+        carro.setReservavel(true);
+        when(ativos.findById(7L)).thenReturn(Optional.of(carro));
+
+        assertThatThrownBy(() -> servico.emprestar(new EmprestimoRequest(7L, 5L, null, null)))
+                .isInstanceOf(RegraVioladaException.class)
+                .hasMessage("O PAT-000007 é de uso compartilhado: ele sai por reserva, não por empréstimo.");
+        assertThat(carro.getStatus()).isEqualTo(DISPONIVEL);
+    }
+
+    @Test
     void emprestarDeixaOItemEmUso() {
         Ativo notebook = AtivoDeTeste.com(1L, DISPONIVEL);
         when(ativos.findById(1L)).thenReturn(Optional.of(notebook));

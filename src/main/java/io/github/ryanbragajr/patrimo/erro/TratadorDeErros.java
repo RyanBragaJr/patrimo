@@ -35,7 +35,11 @@ class TratadorDeErros extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(ConflitoException.class)
     ProblemDetail conflito(ConflitoException erro) {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, erro.getMessage());
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, erro.getMessage());
+        if (erro.getConflito() != null) {
+            problema.setProperty("conflito", erro.getConflito());
+        }
+        return problema;
     }
 
     // Rede de segurança: se duas requisições passarem juntas pela checagem do serviço, a constraint do banco barra a segunda

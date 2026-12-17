@@ -9,8 +9,8 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
 
 @SpringBootApplication
-@OpenAPIDefinition(info = @Info(title = "Patrimo", version = "fase 2",
-		description = "Acervo patrimonial: os bens da empresa, de notebooks a carros, com empréstimos, consertos e histórico."))
+@OpenAPIDefinition(info = @Info(title = "Patrimo", version = "fase 3",
+		description = "Acervo patrimonial: os bens da empresa, de notebooks a carros, com empréstimos, reservas sem conflito, consertos e histórico."))
 public class PatrimoApplication {
 
 	public static void main(String[] args) {

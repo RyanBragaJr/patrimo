@@ -10,6 +10,7 @@ import io.github.ryanbragajr.patrimo.emprestimo.EmprestimoRepository;
 import io.github.ryanbragajr.patrimo.erro.ConflitoException;
 import io.github.ryanbragajr.patrimo.erro.NaoEncontradoException;
 import io.github.ryanbragajr.patrimo.erro.RegraVioladaException;
+import io.github.ryanbragajr.patrimo.reserva.ReservaService;
 import java.time.Clock;
 import java.time.Instant;
 import org.springframework.stereotype.Service;
@@ -21,11 +22,14 @@ public class BaixaService {
 
     private final AtivoRepository ativos;
     private final EmprestimoRepository emprestimos;
+    private final ReservaService reservas;
     private final Clock relogio;
 
-    public BaixaService(AtivoRepository ativos, EmprestimoRepository emprestimos, Clock relogio) {
+    public BaixaService(AtivoRepository ativos, EmprestimoRepository emprestimos, ReservaService reservas,
+            Clock relogio) {
         this.ativos = ativos;
         this.emprestimos = emprestimos;
+        this.reservas = reservas;
         this.relogio = relogio;
     }
 
@@ -47,6 +51,8 @@ public class BaixaService {
         emprestimos.findByAtivoIdAndDevolvidoEmIsNull(ativo.getId())
                 .ifPresent(emprestimo -> emprestimo.encerrar(agora,
                         "não voltou (baixa por " + dados.motivo().rotulo() + ")"));
+        reservas.encerrarRetirada(ativo, "não voltou (baixa por " + dados.motivo().rotulo() + ")", agora);
+        reservas.cancelarPendentes(ativo, "o item recebeu baixa", agora);
         return AtivoResponse.de(ativo);
     }
 }

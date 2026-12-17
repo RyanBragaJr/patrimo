@@ -55,7 +55,7 @@ public class AtivoService {
             ativos.flush(); // grava já, para a chave estrangeira avisar aqui se o item tem histórico
         } catch (DataIntegrityViolationException erro) {
             throw new ConflitoException("O " + ativo.getCodigo()
-                    + " tem empréstimos ou consertos no histórico e não pode ser excluído. Para tirá-lo do patrimônio, dê baixa.");
+                    + " tem empréstimos, reservas ou consertos no histórico e não pode ser excluído. Para tirá-lo do patrimônio, dê baixa.");
         }
     }
 
@@ -80,6 +80,8 @@ public class AtivoService {
         // Sempre 2 casas, igual à coluna numeric(14,2): o POST devolveria 98000 e o GET, 98000.00 (o @Digits garante que não há arredondamento)
         ativo.setValorAquisicao(dados.valorAquisicao().setScale(2));
         ativo.setLocalizacao(Texto.limpoOuNulo(dados.localizacao()));
+        // shortcut: desmarcar não mexe nas reservas que o item já tem (elas continuam valendo); se confundir, recusar com 409
+        ativo.setReservavel(Boolean.TRUE.equals(dados.reservavel()));
     }
 
     private String placaValidada(Ativo ativo, Categoria categoria, String digitada) {

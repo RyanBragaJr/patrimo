@@ -5,6 +5,7 @@ import static io.github.ryanbragajr.patrimo.ativo.StatusAtivo.EM_MANUTENCAO;
 import static io.github.ryanbragajr.patrimo.ativo.StatusAtivo.EM_USO;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
@@ -18,6 +19,7 @@ import io.github.ryanbragajr.patrimo.emprestimo.EmprestimoRepository;
 import io.github.ryanbragajr.patrimo.erro.ConflitoException;
 import io.github.ryanbragajr.patrimo.erro.RegraVioladaException;
 import io.github.ryanbragajr.patrimo.pessoa.Pessoa;
+import io.github.ryanbragajr.patrimo.reserva.ReservaService;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -40,11 +42,14 @@ class BaixaServiceTest {
     @Mock
     EmprestimoRepository emprestimos;
 
+    @Mock
+    ReservaService reservas;
+
     BaixaService servico;
 
     @BeforeEach
     void montar() {
-        servico = new BaixaService(ativos, emprestimos, Clock.fixed(AGORA, ZoneOffset.UTC));
+        servico = new BaixaService(ativos, emprestimos, reservas, Clock.fixed(AGORA, ZoneOffset.UTC));
     }
 
     @Test
@@ -60,6 +65,8 @@ class BaixaServiceTest {
         assertThat(baixado.baixa()).isEqualTo(new AtivoResponse.Baixa(AGORA, MotivoBaixa.ROUBO, "B.O. 123/2026"));
         assertThat(aberto.getDevolvidoEm()).isEqualTo(AGORA);
         assertThat(aberto.getObservacaoDevolucao()).isEqualTo("não voltou (baixa por roubo)");
+        verify(reservas).encerrarRetirada(celular, "não voltou (baixa por roubo)", AGORA);
+        verify(reservas).cancelarPendentes(celular, "o item recebeu baixa", AGORA);
     }
 
     @Test
@@ -84,6 +91,6 @@ class BaixaServiceTest {
     void semConsertoSoPeloFechamentoDoConserto() {
         assertThatThrownBy(() -> servico.darBaixa(2L, new BaixaRequest(MotivoBaixa.SEM_CONSERTO, null)))
                 .isInstanceOf(RegraVioladaException.class);
-        verifyNoInteractions(ativos, emprestimos);
+        verifyNoInteractions(ativos, emprestimos, reservas);
     }
 }

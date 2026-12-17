@@ -19,6 +19,7 @@ import io.github.ryanbragajr.patrimo.emprestimo.Emprestimo;
 import io.github.ryanbragajr.patrimo.emprestimo.EmprestimoRepository;
 import io.github.ryanbragajr.patrimo.erro.ConflitoException;
 import io.github.ryanbragajr.patrimo.pessoa.Pessoa;
+import io.github.ryanbragajr.patrimo.reserva.ReservaService;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Duration;
@@ -45,11 +46,14 @@ class ManutencaoServiceTest {
     @Mock
     EmprestimoRepository emprestimos;
 
+    @Mock
+    ReservaService reservas;
+
     ManutencaoService servico;
 
     @BeforeEach
     void montar() {
-        servico = new ManutencaoService(manutencoes, ativos, emprestimos, Clock.fixed(AGORA, ZoneOffset.UTC));
+        servico = new ManutencaoService(manutencoes, ativos, emprestimos, reservas, Clock.fixed(AGORA, ZoneOffset.UTC));
     }
 
     private static Manutencao consertoDe(Ativo ativo) {
@@ -71,6 +75,7 @@ class ManutencaoServiceTest {
         assertThat(aberto.getObservacaoDevolucao()).isEqualTo("foi para o conserto");
         assertThat(conserto.problema()).isEqualTo("tela trincada");
         assertThat(conserto.fornecedor()).isNull();
+        verify(reservas).encerrarRetirada(notebook, "foi para o conserto", AGORA); // item reservável retirado: mesma regra
     }
 
     @Test
@@ -105,6 +110,7 @@ class ManutencaoServiceTest {
         assertThat(tv.getStatus()).isEqualTo(BAIXADO);
         assertThat(tv.getMotivoBaixa()).isEqualTo(MotivoBaixa.SEM_CONSERTO);
         assertThat(tv.getBaixadoEm()).isEqualTo(AGORA);
+        verify(reservas).cancelarPendentes(tv, "o item recebeu baixa", AGORA);
     }
 
     @Test

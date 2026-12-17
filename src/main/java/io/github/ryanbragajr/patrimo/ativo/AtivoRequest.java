@@ -19,5 +19,7 @@ public record AtivoRequest(
         String placa,
         @NotNull @PastOrPresent LocalDate dataAquisicao,
         @NotNull @PositiveOrZero @Digits(integer = 12, fraction = 2) BigDecimal valorAquisicao,
-        @Size(max = 120) String localizacao) {
+        @Size(max = 120) String localizacao,
+        // Opcional: sem o campo, o item não é reservável
+        Boolean reservavel) {
 }

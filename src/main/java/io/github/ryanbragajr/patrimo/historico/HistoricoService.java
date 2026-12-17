@@ -11,8 +11,12 @@ import io.github.ryanbragajr.patrimo.historico.HistoricoResponse.TipoEvento;
 import io.github.ryanbragajr.patrimo.manutencao.Manutencao;
 import io.github.ryanbragajr.patrimo.manutencao.ManutencaoRepository;
 import io.github.ryanbragajr.patrimo.manutencao.ResultadoManutencao;
+import io.github.ryanbragajr.patrimo.reserva.Reserva;
+import io.github.ryanbragajr.patrimo.reserva.ReservaRepository;
+import io.github.ryanbragajr.patrimo.reserva.StatusReserva;
 import java.math.BigDecimal;
 import java.text.NumberFormat;
+import java.time.Clock;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -21,7 +25,7 @@ import java.util.Locale;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** A linha do tempo de um item: junta o cadastro, os empréstimos, os consertos e a baixa. Só lê. */
+/** A linha do tempo de um item: junta o cadastro, os empréstimos, as reservas retiradas, os consertos e a baixa. Só lê. */
 @Service
 @Transactional(readOnly = true)
 public class HistoricoService {
@@ -32,12 +36,17 @@ public class HistoricoService {
     private final AtivoRepository ativos;
     private final EmprestimoRepository emprestimos;
     private final ManutencaoRepository manutencoes;
+    private final ReservaRepository reservas;
+    // Horário de São Paulo (o fuso do relógio), não o UTC do servidor
+    private final DateTimeFormatter dataHora;
 
     public HistoricoService(AtivoRepository ativos, EmprestimoRepository emprestimos,
-            ManutencaoRepository manutencoes) {
+            ManutencaoRepository manutencoes, ReservaRepository reservas, Clock relogio) {
         this.ativos = ativos;
         this.emprestimos = emprestimos;
         this.manutencoes = manutencoes;
+        this.reservas = reservas;
+        this.dataHora = DateTimeFormatter.ofPattern("dd/MM 'às' HH:mm").withZone(relogio.getZone());
     }
 
     public HistoricoResponse doAtivo(Long id) {
@@ -54,6 +63,19 @@ public class HistoricoService {
             if (!emprestimo.aberto()) {
                 eventos.add(new Evento(emprestimo.getDevolvidoEm(), TipoEvento.FIM_DO_EMPRESTIMO,
                         "Fim do empréstimo de " + nome + complemento(emprestimo.getObservacaoDevolucao())));
+            }
+        }
+
+        // Só a reserva retirada é uso do item; a que foi cancelada ou não foi buscada não entra na linha do tempo.
+        // Somada antes dos consertos: a devolução automática ("foi para o conserto") tem o mesmo instante e vem antes.
+        for (Reserva reserva : reservas.findByAtivoIdAndRetiradaEmIsNotNullOrderByRetiradaEm(id)) {
+            String nome = reserva.getPessoa().getNome();
+            eventos.add(new Evento(reserva.getRetiradaEm(), TipoEvento.RETIRADA,
+                    "Retirado por " + nome + ", reserva até " + dataHora.format(reserva.getFim())));
+            if (reserva.getStatus() == StatusReserva.CONCLUIDA) {
+                // Texto neutro, como no empréstimo: a reserva também termina quando o item vai para o conserto ou é roubado
+                eventos.add(new Evento(reserva.getEncerradaEm(), TipoEvento.FIM_DA_RESERVA,
+                        "Fim da reserva de " + nome + complemento(reserva.getObservacaoEncerramento())));
             }
         }
 
