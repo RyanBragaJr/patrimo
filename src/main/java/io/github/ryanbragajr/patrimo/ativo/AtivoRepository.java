@@ -7,7 +7,8 @@ import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
-interface AtivoRepository extends JpaRepository<Ativo, Long> {
+// Público desde a fase 2: os pacotes de empréstimo, conserto, baixa e histórico buscam o item por aqui
+public interface AtivoRepository extends JpaRepository<Ativo, Long> {
 
     // Filtro nulo = não filtra. O EntityGraph traz a categoria no mesmo SELECT (sem uma consulta extra por linha).
     // O padrão chega pronto do serviço ("%texto%", minúsculo): usado direto no like, o Hibernate sabe que é texto

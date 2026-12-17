@@ -3,6 +3,7 @@ package io.github.ryanbragajr.patrimo.ativo;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -20,6 +21,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.test.util.ReflectionTestUtils;
 
 /** Regras do cadastro, sem banco: os repositórios são dublês do Mockito. */
@@ -122,6 +124,20 @@ class AtivoServiceTest {
         when(ativos.findByPlaca("ABC1D23")).thenReturn(Optional.of(existente));
 
         assertThat(servico.atualizar(42L, pedido(CARRO, "ABC1D23")).placa()).isEqualTo("ABC1D23");
+    }
+
+    @Test
+    void itemComHistoricoNaoPodeSerExcluido() {
+        Ativo comHistorico = ativoComId(42L);
+        ReflectionTestUtils.setField(comHistorico, "codigo", "PAT-000042");
+        when(ativos.findById(42L)).thenReturn(Optional.of(comHistorico));
+        // É o que o banco faz quando um empréstimo ou conserto ainda aponta para o item (chave estrangeira)
+        doThrow(new DataIntegrityViolationException("fk")).when(ativos).flush();
+
+        assertThatThrownBy(() -> servico.excluir(42L))
+                .isInstanceOf(ConflitoException.class)
+                .hasMessageContaining("PAT-000042")
+                .hasMessageContaining("dê baixa");
     }
 
     @Test

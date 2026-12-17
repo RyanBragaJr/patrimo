@@ -1,6 +1,7 @@
 package io.github.ryanbragajr.patrimo.ativo;
 
 import io.github.ryanbragajr.patrimo.categoria.Categoria;
+import io.github.ryanbragajr.patrimo.erro.ConflitoException;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -58,6 +59,28 @@ public class Ativo {
     @Generated
     @Column(insertable = false, updatable = false)
     private Instant criadoEm;
+
+    private Instant baixadoEm;
+
+    @Enumerated(EnumType.STRING)
+    private MotivoBaixa motivoBaixa;
+
+    private String observacaoBaixa;
+
+    /** Toda mudança de status passa por aqui, e a tabela de StatusAtivo decide se pode. */
+    public void mudarStatus(StatusAtivo novo, String acao) {
+        if (!status.podeIrPara(novo)) {
+            throw new ConflitoException("Não dá para " + acao + ": o " + codigo + " está " + status.rotulo() + ".");
+        }
+        status = novo;
+    }
+
+    public void darBaixa(MotivoBaixa motivo, String observacao, Instant em) {
+        mudarStatus(StatusAtivo.BAIXADO, "dar baixa");
+        motivoBaixa = motivo;
+        observacaoBaixa = observacao;
+        baixadoEm = em;
+    }
 
     public Long getId() {
         return id;
@@ -145,5 +168,17 @@ public class Ativo {
 
     public Instant getCriadoEm() {
         return criadoEm;
+    }
+
+    public Instant getBaixadoEm() {
+        return baixadoEm;
+    }
+
+    public MotivoBaixa getMotivoBaixa() {
+        return motivoBaixa;
+    }
+
+    public String getObservacaoBaixa() {
+        return observacaoBaixa;
     }
 }

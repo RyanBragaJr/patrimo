@@ -1,0 +1,35 @@
+package io.github.ryanbragajr.patrimo.emprestimo;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+
+// Público: o conserto e a baixa fecham o empréstimo aberto do item, e o histórico lê todos
+public interface EmprestimoRepository extends JpaRepository<Emprestimo, Long> {
+
+    // O EntityGraph traz item e pessoa no mesmo SELECT (sem uma consulta extra por linha)
+    @Override
+    @EntityGraph(attributePaths = {"ativo", "pessoa"})
+    Page<Emprestimo> findAll(Pageable pagina);
+
+    @EntityGraph(attributePaths = {"ativo", "pessoa"})
+    Page<Emprestimo> findByDevolvidoEmIsNull(Pageable pagina);
+
+    @EntityGraph(attributePaths = {"ativo", "pessoa"})
+    @Query("""
+            select e from Emprestimo e
+            where e.devolvidoEm is null and e.devolucaoPrevista < :hoje
+            order by e.devolucaoPrevista
+            """)
+    List<Emprestimo> atrasados(LocalDate hoje);
+
+    Optional<Emprestimo> findByAtivoIdAndDevolvidoEmIsNull(Long ativoId);
+
+    @EntityGraph(attributePaths = "pessoa")
+    List<Emprestimo> findByAtivoIdOrderByRetiradoEm(Long ativoId);
+}

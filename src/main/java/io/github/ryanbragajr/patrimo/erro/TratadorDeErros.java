@@ -3,6 +3,7 @@ package io.github.ryanbragajr.patrimo.erro;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -41,6 +42,13 @@ class TratadorDeErros extends ResponseEntityExceptionHandler {
     @ExceptionHandler(DataIntegrityViolationException.class)
     ProblemDetail violacaoNoBanco(DataIntegrityViolationException erro) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "Os dados conflitam com um registro que já existe.");
+    }
+
+    // A trava otimista (@Version do Ativo): outra requisição mudou o item entre a leitura e a gravação desta
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    ProblemDetail mudouNoMeioDoCaminho(OptimisticLockingFailureException erro) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
+                "O item mudou enquanto você mexia nele. Carregue de novo e tente outra vez.");
     }
 
     // Devolve cada campo inválido com a sua mensagem: {"campos": {"nome": "não deve estar em branco"}}

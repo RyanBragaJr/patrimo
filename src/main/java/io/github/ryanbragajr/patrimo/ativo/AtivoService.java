@@ -1,11 +1,12 @@
 package io.github.ryanbragajr.patrimo.ativo;
 
+import io.github.ryanbragajr.patrimo.Texto;
 import io.github.ryanbragajr.patrimo.categoria.Categoria;
 import io.github.ryanbragajr.patrimo.categoria.CategoriaRepository;
 import io.github.ryanbragajr.patrimo.erro.ConflitoException;
 import io.github.ryanbragajr.patrimo.erro.NaoEncontradoException;
 import io.github.ryanbragajr.patrimo.erro.RegraVioladaException;
-import java.util.Locale;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -24,9 +25,7 @@ public class AtivoService {
     }
 
     public Page<AtivoResponse> listar(Long categoriaId, StatusAtivo status, String busca, Pageable pagina) {
-        String texto = textoOuNulo(busca);
-        String padrao = texto == null ? null : "%" + texto.toLowerCase(Locale.ROOT) + "%";
-        return ativos.buscar(categoriaId, status, padrao, pagina).map(AtivoResponse::de);
+        return ativos.buscar(categoriaId, status, Texto.padraoDeBusca(busca), pagina).map(AtivoResponse::de);
     }
 
     public AtivoResponse buscar(Long id) {
@@ -47,10 +46,17 @@ public class AtivoService {
         return AtivoResponse.de(ativo);
     }
 
-    // Excluir é para cadastro feito por engano. Item que sai da empresa recebe "baixa" (fase 2), que guarda o histórico.
+    // Excluir é para cadastro feito por engano. Item que sai da empresa recebe baixa, que guarda o histórico.
     @Transactional
     public void excluir(Long id) {
-        ativos.delete(obter(id));
+        Ativo ativo = obter(id);
+        try {
+            ativos.delete(ativo);
+            ativos.flush(); // grava já, para a chave estrangeira avisar aqui se o item tem histórico
+        } catch (DataIntegrityViolationException erro) {
+            throw new ConflitoException("O " + ativo.getCodigo()
+                    + " tem empréstimos ou consertos no histórico e não pode ser excluído. Para tirá-lo do patrimônio, dê baixa.");
+        }
     }
 
     private Ativo obter(Long id) {
@@ -66,18 +72,18 @@ public class AtivoService {
 
         ativo.setNome(dados.nome().strip());
         ativo.setCategoria(categoria);
-        ativo.setMarca(textoOuNulo(dados.marca()));
-        ativo.setModelo(textoOuNulo(dados.modelo()));
-        ativo.setNumeroSerie(textoOuNulo(dados.numeroSerie()));
+        ativo.setMarca(Texto.limpoOuNulo(dados.marca()));
+        ativo.setModelo(Texto.limpoOuNulo(dados.modelo()));
+        ativo.setNumeroSerie(Texto.limpoOuNulo(dados.numeroSerie()));
         ativo.setPlaca(placa);
         ativo.setDataAquisicao(dados.dataAquisicao());
         // Sempre 2 casas, igual à coluna numeric(14,2): o POST devolveria 98000 e o GET, 98000.00 (o @Digits garante que não há arredondamento)
         ativo.setValorAquisicao(dados.valorAquisicao().setScale(2));
-        ativo.setLocalizacao(textoOuNulo(dados.localizacao()));
+        ativo.setLocalizacao(Texto.limpoOuNulo(dados.localizacao()));
     }
 
     private String placaValidada(Ativo ativo, Categoria categoria, String digitada) {
-        String texto = textoOuNulo(digitada);
+        String texto = Texto.limpoOuNulo(digitada);
         if (!categoria.exigePlaca()) {
             if (texto != null) {
                 throw new RegraVioladaException("A categoria " + categoria.getNome() + " não tem placa.");
@@ -95,9 +101,5 @@ public class AtivoService {
             throw new ConflitoException("Já existe um ativo com a placa " + placa + ".");
         }
         return placa;
-    }
-
-    private static String textoOuNulo(String texto) {
-        return texto == null || texto.isBlank() ? null : texto.strip();
     }
 }

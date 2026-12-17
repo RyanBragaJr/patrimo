@@ -18,9 +18,16 @@ public record AtivoResponse(
         BigDecimal valorAquisicao,
         StatusAtivo status,
         String localizacao,
-        Instant criadoEm) {
+        Instant criadoEm,
+        Baixa baixa) {
 
-    static AtivoResponse de(Ativo ativo) {
+    /** Vem preenchida só quando o item foi baixado. */
+    public record Baixa(Instant em, MotivoBaixa motivo, String observacao) {
+    }
+
+    public static AtivoResponse de(Ativo ativo) {
+        Baixa baixa = ativo.getBaixadoEm() == null ? null
+                : new Baixa(ativo.getBaixadoEm(), ativo.getMotivoBaixa(), ativo.getObservacaoBaixa());
         return new AtivoResponse(
                 ativo.getId(),
                 ativo.getCodigo(),
@@ -34,6 +41,7 @@ public record AtivoResponse(
                 ativo.getValorAquisicao(),
                 ativo.getStatus(),
                 ativo.getLocalizacao(),
-                ativo.getCriadoEm());
+                ativo.getCriadoEm(),
+                baixa);
     }
 }
