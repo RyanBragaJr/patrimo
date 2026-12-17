@@ -1,0 +1,58 @@
+package io.github.ryanbragajr.patrimo.erro;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+
+/**
+ * Todo erro da API sai no mesmo formato, o ProblemDetail (RFC 9457): {"status", "title", "detail", ...}.
+ * A classe-mãe já cuida dos erros do Spring (JSON quebrado, rota inexistente, tipo errado na URL…);
+ * os textos em português deles estão em messages.properties.
+ */
+@RestControllerAdvice
+class TratadorDeErros extends ResponseEntityExceptionHandler {
+
+    @ExceptionHandler(NaoEncontradoException.class)
+    ProblemDetail naoEncontrado(NaoEncontradoException erro) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, erro.getMessage());
+    }
+
+    @ExceptionHandler(RegraVioladaException.class)
+    ProblemDetail regraViolada(RegraVioladaException erro) {
+        return ProblemDetail.forStatusAndDetail(HttpStatusCode.valueOf(422), erro.getMessage());
+    }
+
+    @ExceptionHandler(ConflitoException.class)
+    ProblemDetail conflito(ConflitoException erro) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, erro.getMessage());
+    }
+
+    // Rede de segurança: se duas requisições passarem juntas pela checagem do serviço, a constraint do banco barra a segunda
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    ProblemDetail violacaoNoBanco(DataIntegrityViolationException erro) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "Os dados conflitam com um registro que já existe.");
+    }
+
+    // Devolve cada campo inválido com a sua mensagem: {"campos": {"nome": "não deve estar em branco"}}
+    @Override
+    protected ResponseEntity<Object> handleMethodArgumentNotValid(
+            MethodArgumentNotValidException erro, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        Map<String, String> campos = new LinkedHashMap<>();
+        erro.getBindingResult().getFieldErrors()
+                .forEach(campo -> campos.putIfAbsent(campo.getField(), campo.getDefaultMessage()));
+        ProblemDetail problema = erro.getBody();
+        problema.setDetail("Há campos inválidos na requisição.");
+        problema.setProperty("campos", campos);
+        return handleExceptionInternal(erro, problema, headers, status, request);
+    }
+}

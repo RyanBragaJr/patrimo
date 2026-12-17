@@ -1,0 +1,35 @@
+# Sobe o banco e o Patrimo: docker compose up --build   e abra http://localhost:8093/swagger-ui.html
+# As portas abrem só em 127.0.0.1: nada fica exposto na rede.
+services:
+  db:
+    image: postgres:19-alpine
+    environment:
+      POSTGRES_USER: patrimo
+      POSTGRES_PASSWORD: patrimo # senha de desenvolvimento: o banco só aceita conexões desta máquina
+      POSTGRES_DB: patrimo
+    ports:
+      - "127.0.0.1:5443:5432"
+    volumes:
+      - dados:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "patrimo", "-d", "patrimo"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+  app:
+    build: .
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/patrimo
+    ports:
+      - "127.0.0.1:8093:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    read_only: true
+    tmpfs:
+      - /tmp # o Tomcat precisa de uma pasta temporária gravável
+    restart: unless-stopped
+
+volumes:
+  dados:
