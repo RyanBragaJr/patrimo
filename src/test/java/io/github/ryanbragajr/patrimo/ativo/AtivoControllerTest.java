@@ -42,7 +42,7 @@ class AtivoControllerTest {
     @Test
     void criarDevolve201ComOEnderecoDoNovoAtivo() throws Exception {
         when(servico.criar(any())).thenReturn(new AtivoResponse(5L, "PAT-000005", "Notebook Dell",
-                new CategoriaResponse(1L, "Notebook", false), null, null, null, null,
+                new CategoriaResponse(1L, "Notebook", false, 60, BigDecimal.ZERO), null, null, null, null,
                 LocalDate.of(2025, 3, 10), new BigDecimal("4500.00"), StatusAtivo.DISPONIVEL, false, null, Instant.now(), null));
 
         mvc.perform(post("/api/ativos").contentType(MediaType.APPLICATION_JSON).content(NOTEBOOK_VALIDO))

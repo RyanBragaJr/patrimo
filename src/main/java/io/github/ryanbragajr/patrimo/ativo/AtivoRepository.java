@@ -1,5 +1,8 @@
 package io.github.ryanbragajr.patrimo.ativo;
 
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -26,4 +29,13 @@ public interface AtivoRepository extends JpaRepository<Ativo, Long> {
     Page<Ativo> buscar(Long categoriaId, StatusAtivo status, String padrao, Pageable pagina);
 
     Optional<Ativo> findByPlaca(String placa);
+
+    // O patrimônio numa data: comprado até ela e ainda não baixado nela. A categoria vem no mesmo SELECT.
+    @Query("""
+            select a from Ativo a join fetch a.categoria
+            where a.dataAquisicao <= :em
+              and (a.baixadoEm is null or a.baixadoEm >= :fimDoDia)
+            order by a.codigo
+            """)
+    List<Ativo> noPatrimonio(LocalDate em, Instant fimDoDia);
 }
