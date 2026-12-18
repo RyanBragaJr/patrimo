@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * Numa instalação nova não há ninguém para dar o primeiro login, então o Patrimo cria o gestor e mostra a senha no log
- * uma vez, como fazem o Spring Boot e o Jenkins. É a única senha que vai para o log; quem entra troca em PUT /api/eu/senha.
+ * uma vez, como fazem o Spring Boot e o Jenkins. É a única senha que vai para o log; quem entra troca em Minha conta.
  */
 @Component
 class PrimeiroGestor implements ApplicationRunner {
@@ -28,6 +28,6 @@ class PrimeiroGestor implements ApplicationRunner {
     @Override
     public void run(ApplicationArguments argumentos) {
         servico.criarPrimeiroGestor(email).ifPresent(senha -> log.warn(
-                "Primeiro acesso: entre com {} e a senha {} . Troque a senha em PUT /api/eu/senha.", email, senha));
+                "Primeiro acesso: entre com {} e a senha {} . Depois de entrar, troque a senha em Minha conta.", email, senha));
     }
 }

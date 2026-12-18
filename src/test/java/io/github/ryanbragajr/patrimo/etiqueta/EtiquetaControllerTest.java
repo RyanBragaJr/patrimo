@@ -38,7 +38,7 @@ class EtiquetaControllerTest {
                 .andReturn().getResponse().getContentAsString();
 
         // O endereço vem do application.properties
-        assertThat(LeitorDeQr.ler(svg)).isEqualTo("http://localhost:8093/a/PAT-000007");
+        assertThat(LeitorDeEtiqueta.qr(svg)).isEqualTo("http://localhost:8093/a/PAT-000007");
     }
 
     @Test

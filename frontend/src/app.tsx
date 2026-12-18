@@ -6,7 +6,11 @@ import Acervo from './telas/Acervo.tsx'
 import Entrar from './telas/Entrar.tsx'
 import Hoje from './telas/Hoje.tsx'
 import Item from './telas/Item.tsx'
+import MinhaConta from './telas/MinhaConta.tsx'
 import MinhasReservas from './telas/MinhasReservas.tsx'
+import Movimentos from './telas/Movimentos.tsx'
+import Pessoas from './telas/Pessoas.tsx'
+import Valores from './telas/Valores.tsx'
 
 /** As rotas da interface: as mesmas de web/Paginas.java, que entrega o index.html em cada uma delas. */
 export const rotas: RouteObject[] = [
@@ -19,7 +23,11 @@ export const rotas: RouteObject[] = [
       { path: '/acervo', element: <Acervo /> },
       { path: '/acervo/:id', element: <Item /> },
       { path: '/a/:codigo', element: <Item /> },
+      { path: '/movimentos', element: <SoGestor><Movimentos /></SoGestor> },
+      { path: '/pessoas', element: <SoGestor><Pessoas /></SoGestor> },
+      { path: '/valores', element: <SoGestor><Valores /></SoGestor> },
       { path: '/minhas-reservas', element: <MinhasReservas /> },
+      { path: '/minha-conta', element: <MinhaConta /> },
     ],
   },
 ]

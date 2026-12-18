@@ -13,13 +13,14 @@ import org.springframework.data.jpa.repository.Query;
 // Público: o conserto e a baixa fecham o empréstimo aberto do item, e o histórico lê todos
 public interface EmprestimoRepository extends JpaRepository<Emprestimo, Long> {
 
-    // O EntityGraph traz item e pessoa no mesmo SELECT (sem uma consulta extra por linha)
-    @Override
+    // Sem ativoId, os de todos os itens. O EntityGraph traz item e pessoa no mesmo SELECT (sem uma consulta extra por linha)
     @EntityGraph(attributePaths = {"ativo", "pessoa"})
-    Page<Emprestimo> findAll(Pageable pagina);
-
-    @EntityGraph(attributePaths = {"ativo", "pessoa"})
-    Page<Emprestimo> findByDevolvidoEmIsNull(Pageable pagina);
+    @Query("""
+            select e from Emprestimo e
+            where (:soAbertos = false or e.devolvidoEm is null)
+              and (:ativoId is null or e.ativo.id = :ativoId)
+            """)
+    Page<Emprestimo> listar(boolean soAbertos, Long ativoId, Pageable pagina);
 
     @EntityGraph(attributePaths = {"ativo", "pessoa"})
     Page<Emprestimo> findByPessoaId(Long pessoaId, Pageable pagina);

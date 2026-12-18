@@ -25,7 +25,7 @@ Na fase 6, o sucesso é a interface provar que é um produto de verdade. Quem ab
 
 - A reserva sem conflito é garantida pelo próprio banco (exclusion constraint do Postgres, com a folga entre uma reserva e a próxima), não só por uma checagem na aplicação.
 - A depreciação é linear e mensal, pela tabela da Receita (IN RFB 1.700/2017, Anexo III) conferida na fonte, com o valor de hoje de cada item.
-- A etiqueta com QR code leva ao item (`<endereço>/a/PAT-000123`), para imprimir e colar no bem.
+- A etiqueta leva ao item de três jeitos: o QR com o link (`<endereço>/a/PAT-000123`) para a câmera, o código de barras para o leitor USB e o código em letra grande para digitar, se ela estragar.
 - O código patrimonial (`PAT-000001`) é gerado pelo banco e nunca muda.
 - É feito para empresa brasileira: português, CSV para o Excel brasileiro, placas Mercosul, "hoje" no fuso de São Paulo.
 
@@ -59,12 +59,12 @@ Na fase 6, o sucesso é a interface provar que é um produto de verdade. Quem ab
 
 - O nome é **Patrimo**, com o subtítulo "acervo patrimonial".
 - A voz é português do Brasil, em frases curtas e diretas, como as mensagens da API ("Você só pode reservar para você.").
-- Todo o Patrimo é em modo escuro, pedido do Ryan em 17/12/2026 ("Pode deixa o Patrimo todo em modo escuro por favor"). A única área clara é o QR da etiqueta, para a câmera conseguir ler.
+- Todo o Patrimo é em modo escuro, pedido do Ryan em 17/12/2026 ("Pode deixa o Patrimo todo em modo escuro por favor"). A única área clara é a etiqueta, para a câmera e o leitor conseguirem ler.
 
 ## Evidence on Hand
 
 - Não há dados reais de empresa. Os dados de demonstração chegam na fase 7. Até lá, nada de números, clientes ou depoimentos inventados.
-- O README documenta a tabela da Receita, os 310 testes e as decisões técnicas.
+- O README documenta a tabela da Receita, os testes e as decisões técnicas.
 
 ## Product Principles
 

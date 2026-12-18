@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, type FormEvent, type ReactNode } from 'react'
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { api, type Eu } from './api.ts'
+import { rotaDaBusca } from './formato.ts'
 import css from './Moldura.module.css'
 import { useEu, useEuLogado } from './sessao.ts'
 
@@ -57,7 +58,9 @@ function Moldura({ eu, children }: { eu: Eu; children: ReactNode }) {
   function buscar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault()
     const busca = String(new FormData(evento.currentTarget).get('busca') ?? '').trim()
-    navegar(busca ? `/acervo?busca=${encodeURIComponent(busca)}` : '/acervo')
+    const item = rotaDaBusca(busca)
+    if (item) evento.currentTarget.reset() // o leitor de código de barras lê a próxima etiqueta num campo vazio
+    navegar(item ?? (busca ? `/acervo?busca=${encodeURIComponent(busca)}` : '/acervo'))
   }
 
   return (
@@ -72,16 +75,27 @@ function Moldura({ eu, children }: { eu: Eu; children: ReactNode }) {
         <nav aria-label="Principal" className={css.nav}>
           {gestor && <NavLink to="/hoje">Hoje</NavLink>}
           <NavLink to="/acervo">Acervo</NavLink>
-          {!gestor && <NavLink to="/minhas-reservas">Minhas reservas</NavLink>}
+          {gestor ? (
+            <>
+              <NavLink to="/movimentos">Movimentos</NavLink>
+              <NavLink to="/pessoas">Pessoas</NavLink>
+              <NavLink to="/valores">Valores</NavLink>
+            </>
+          ) : (
+            <NavLink to="/minhas-reservas">Minhas reservas</NavLink>
+          )}
         </nav>
         <form role="search" aria-label="Busca rápida" className={css.busca} onSubmit={buscar}>
           <label htmlFor="busca-geral" className="oculto">
-            Buscar item por nome ou código
+            Buscar item por nome, código, placa ou número de série
           </label>
-          <input id="busca-geral" name="busca" type="search" placeholder="Buscar por nome ou código" />
+          <input id="busca-geral" name="busca" type="search" placeholder="Buscar por nome, código ou série" />
         </form>
         <div className={css.eu}>
-          <span>{eu.nome}</span>
+          <Link to="/minha-conta" className={css.conta}>
+            {eu.nome}
+            <span className="oculto">: minha conta</span>
+          </Link>
           <button type="button" className={css.sair} onClick={sair}>
             Sair
           </button>

@@ -11,7 +11,7 @@ type Resposta = { status?: number; corpo?: unknown }
 export type Pedido = { metodo: string; caminho: string; cabecalhos: Headers; corpo: string | undefined }
 
 /** Uma API de mentira: cada "MÉTODO /caminho" tem a sua resposta. Devolve a lista dos pedidos, para conferir. */
-export function apiFalsa(respostas: Record<string, Resposta | ((pedido: Pedido) => Resposta)>): Pedido[] {
+export function apiFalsa(respostas: Record<string, Resposta | ((pedido: Pedido) => Resposta | Promise<Resposta>)>): Pedido[] {
   const pedidos: Pedido[] = []
   vi.stubGlobal(
     'fetch',
@@ -19,7 +19,7 @@ export function apiFalsa(respostas: Record<string, Resposta | ((pedido: Pedido) 
       const pedido: Pedido = { metodo: opcoes.method ?? 'GET', caminho, cabecalhos: new Headers(opcoes.headers), corpo: opcoes.body?.toString() }
       pedidos.push(pedido)
       const resposta = respostas[`${pedido.metodo} ${caminho}`] ?? { status: 404, corpo: { detail: `Sem resposta de teste para ${pedido.metodo} ${caminho}` } }
-      const { status = 200, corpo } = typeof resposta === 'function' ? resposta(pedido) : resposta
+      const { status = 200, corpo } = typeof resposta === 'function' ? await resposta(pedido) : resposta
       return new Response(status === 204 ? null : JSON.stringify(corpo ?? {}), { status, headers: { 'Content-Type': 'application/json' } })
     }),
   )

@@ -81,15 +81,21 @@
 }
 
 .etiqueta {
-  display: flex;
-  justify-content: center;
+  display: grid;
+  justify-items: center;
   padding: 1rem 1.375rem 0;
 }
 
-/* A etiqueta impressa tem 30 mm; na tela, um tamanho que a câmera lê sem engolir o cartão */
+.etiqueta a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* Impressa, a etiqueta tem 50 mm; na tela, um tamanho que a câmera e o leitor leem sem engolir o cartão */
 .etiqueta img {
   display: block;
-  width: 9.5rem;
+  width: 18rem;
   border-radius: var(--raio);
   background: #fff;
 }
@@ -103,4 +109,12 @@
 
 .acoes > * {
   flex: 1 1 11rem;
+}
+
+/* O formulário aberto aqui já está dentro de um cartão: sem outra moldura em volta */
+.acoes > form {
+  flex-basis: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
 }

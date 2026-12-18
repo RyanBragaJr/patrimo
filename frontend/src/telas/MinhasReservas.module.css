@@ -2,12 +2,6 @@
   max-width: 48rem;
 }
 
-.mensagem {
-  min-height: 1.5rem;
-  margin: 0.5rem 0;
-  color: var(--texto-2);
-}
-
 .reserva {
   display: flex;
   flex-wrap: wrap;
@@ -39,11 +33,4 @@
 .atrasada {
   color: var(--alerta);
   font-weight: 600;
-}
-
-/* Os dois toques do cancelamento, lado a lado */
-.confirmar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
 }

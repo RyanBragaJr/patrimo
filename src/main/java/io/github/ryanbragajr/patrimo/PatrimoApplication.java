@@ -6,6 +6,7 @@ import java.time.Clock;
 import java.time.ZoneId;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.validation.autoconfigure.ValidationConfigurationCustomizer;
 import org.springframework.context.annotation.Bean;
 
 @SpringBootApplication
@@ -23,6 +24,13 @@ public class PatrimoApplication {
 	@Bean
 	Clock relogio() {
 		return Clock.system(ZoneId.of("America/Sao_Paulo"));
+	}
+
+	// O @FutureOrPresent e o @PastOrPresent usam o mesmo relógio. Sem isto, depois das 21h de São Paulo o servidor (UTC) já
+	// estava no dia seguinte: recusava uma devolução marcada para hoje e aceitava uma compra com a data de amanhã.
+	@Bean
+	ValidationConfigurationCustomizer relogioDaValidacao(Clock relogio) {
+		return configuracao -> configuracao.clockProvider(() -> relogio);
 	}
 
 }

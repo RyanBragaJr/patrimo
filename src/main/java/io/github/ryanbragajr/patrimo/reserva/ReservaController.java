@@ -30,8 +30,9 @@ class ReservaController {
     }
 
     @GetMapping("/api/reservas")
-    Page<ReservaResponse> listar(@RequestParam(defaultValue = "false") boolean ativas, Pageable pagina) {
-        return servico.listar(ativas, pagina);
+    Page<ReservaResponse> listar(@RequestParam(defaultValue = "false") boolean ativas,
+            @RequestParam(required = false) Long ativoId, Pageable pagina) {
+        return servico.listar(ativas, ativoId, pagina);
     }
 
     @GetMapping("/api/reservas/{id}")

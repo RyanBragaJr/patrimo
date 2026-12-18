@@ -1,0 +1,17 @@
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 1rem;
+  margin: 1.25rem 0 0.5rem;
+}
+
+.filtros > div {
+  flex: 1 1 9rem;
+  min-width: 0;
+}
+
+.filtros > div:first-child {
+  flex: 2 1 14rem;
+  max-width: 40rem;
+}

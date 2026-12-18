@@ -1,0 +1,28 @@
+.tela {
+  display: grid;
+  gap: 1rem;
+  max-width: 44rem;
+}
+
+.dados {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+  gap: 0 1.25rem;
+}
+
+.dados > div {
+  min-width: 0;
+  padding: 0.625rem 0;
+  border-bottom: 1px solid var(--divisa);
+}
+
+.dados dd {
+  margin-top: 0.125rem;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.aviso {
+  min-height: 1.5rem;
+  color: var(--texto-2);
+}

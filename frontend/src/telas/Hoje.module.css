@@ -76,7 +76,9 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Posicionada, para o texto oculto do "Visto" rolar junto em vez de alargar a página */
 .rolagem {
+  position: relative;
   overflow-x: auto;
 }
 
@@ -109,6 +111,10 @@
     background-color 380ms ease-out,
     color 380ms ease-out,
     border-color 380ms ease-out;
+}
+
+.tabela :global(.codigo) {
+  white-space: nowrap;
 }
 
 .tabela small {

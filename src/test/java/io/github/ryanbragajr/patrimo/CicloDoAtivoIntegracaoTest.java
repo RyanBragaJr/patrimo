@@ -189,6 +189,30 @@ class CicloDoAtivoIntegracaoTest {
         mvc.perform(get("/api/manutencoes").param("sort", "campoInventado")).andExpect(status().isOk());
     }
 
+    // A página do item acha por aqui o empréstimo, a reserva ou o conserto que está aberto
+    @Test
+    void asListasFiltramPorItem() throws Exception {
+        long notebook = novoNotebook("Notebook do filtro");
+        long outro = novoNotebook("Outro notebook do filtro");
+        long nina = novaPessoa("Nina Filtro", "nina.filtro@empresa.com");
+        long devolvido = criar("/api/emprestimos", emprestimo(notebook, nina));
+        postar("/api/emprestimos/" + devolvido + "/devolucao", "{}").andExpect(status().isOk());
+        long aberto = criar("/api/emprestimos", emprestimo(notebook, nina));
+        criar("/api/emprestimos", emprestimo(outro, nina));
+        String item = String.valueOf(notebook);
+
+        mvc.perform(get("/api/emprestimos").param("ativoId", item))
+                .andExpect(jsonPath("$.content[*].id").value(contains((int) aberto, (int) devolvido)));
+        mvc.perform(get("/api/emprestimos").param("ativoId", item).param("abertos", "true"))
+                .andExpect(jsonPath("$.content[*].id").value(contains((int) aberto)));
+
+        long conserto = criar("/api/manutencoes", "{\"ativoId\": %d, \"problema\": \"teclado\"}".formatted(notebook));
+        criar("/api/manutencoes", "{\"ativoId\": %d, \"problema\": \"tela\"}".formatted(outro));
+        mvc.perform(get("/api/manutencoes").param("ativoId", item).param("abertas", "true"))
+                .andExpect(jsonPath("$.content[*].id").value(contains((int) conserto)));
+        mvc.perform(get("/api/reservas").param("ativoId", item)).andExpect(jsonPath("$.content").value(empty()));
+    }
+
     @Test
     void emailRepetidoComOutraCaixaDaConflito() throws Exception {
         novaPessoa("Duda", "duda.caixa@empresa.com");

@@ -99,6 +99,20 @@ class AtivoIntegracaoTest {
                 .andExpect(jsonPath("$.page.totalElements").value(0));
     }
 
+    // Para o item cuja etiqueta sumiu: o número de série vem gravado de fábrica
+    @Test
+    void achaPeloNumeroDeSerie() throws Exception {
+        mvc.perform(post("/api/ativos").contentType(MediaType.APPLICATION_JSON).content("""
+                        {"nome": "Notebook sem etiqueta", "categoriaId": 1, "numeroSerie": "BR-7Q2X-SERIE",
+                         "dataAquisicao": "2025-03-10", "valorAquisicao": 4500.00}
+                        """))
+                .andExpect(status().isCreated());
+
+        mvc.perform(get("/api/ativos").param("busca", "7q2x-serie"))
+                .andExpect(jsonPath("$.page.totalElements").value(1))
+                .andExpect(jsonPath("$.content[0].nome").value("Notebook sem etiqueta"));
+    }
+
     // Pegou um bug: sem busca, o parâmetro nulo ia como bytea e o Postgres devolvia erro (500)
     @Test
     void listaSemNenhumFiltro() throws Exception {

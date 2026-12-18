@@ -1,0 +1,46 @@
+/* Posicionada, para o texto só de leitor de tela dos botões rolar junto em vez de alargar a página */
+.rolagem {
+  position: relative;
+  overflow-x: auto;
+}
+
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabela th {
+  padding: 0.625rem;
+  font: 600 0.75rem/1.2 var(--fonte-painel);
+  letter-spacing: 0.1em;
+  text-align: left;
+  text-transform: uppercase;
+  color: var(--rotulo);
+}
+
+.tabela td {
+  min-width: 7rem;
+  padding: 0.75rem 0.625rem;
+  border-top: 1px solid var(--divisa);
+  vertical-align: top;
+}
+
+.tabela :global(.codigo) {
+  white-space: nowrap;
+}
+
+.tabela small {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--rotulo);
+}
+
+.paginas {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}

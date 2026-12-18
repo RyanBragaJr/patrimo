@@ -14,7 +14,7 @@ interface UsuarioRepository extends JpaRepository<Usuario, Long> {
 
     long countByPapelAndAtivoTrue(Papel papel);
 
-    @Query(value = "select u from Usuario u join fetch u.pessoa p order by p.nome",
+    @Query(value = "select u from Usuario u join fetch u.pessoa p order by p.nome, p.id",
             countQuery = "select count(u) from Usuario u")
     Page<Usuario> listar(Pageable pagina);
 }

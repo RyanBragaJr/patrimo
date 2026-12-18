@@ -13,7 +13,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.jayway.jsonpath.JsonPath;
 import io.github.ryanbragajr.patrimo.ComoGestor;
 import io.github.ryanbragajr.patrimo.TestcontainersConfiguration;
-import io.github.ryanbragajr.patrimo.etiqueta.LeitorDeQr;
+import io.github.ryanbragajr.patrimo.etiqueta.LeitorDeEtiqueta;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -175,7 +175,7 @@ class DepreciacaoIntegracaoTest {
                 .andExpect(content().contentTypeCompatibleWith("image/svg+xml"))
                 .andReturn().getResponse().getContentAsString();
 
-        assertThat(LeitorDeQr.ler(svg)).isEqualTo("http://localhost:8093/a/" + codigo(impressora));
+        assertThat(LeitorDeEtiqueta.qr(svg)).isEqualTo("http://localhost:8093/a/" + codigo(impressora));
         mvc.perform(get("/api/ativos/{id}/etiqueta.svg", 999_999)).andExpect(status().isNotFound());
     }
 }

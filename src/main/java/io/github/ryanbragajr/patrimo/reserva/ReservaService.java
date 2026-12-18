@@ -46,20 +46,19 @@ public class ReservaService {
         this.dataHora = DateTimeFormatter.ofPattern("dd/MM 'às' HH:mm").withZone(relogio.getZone());
     }
 
-    public Page<ReservaResponse> listar(boolean soAtivas, Pageable pagina) {
-        // Ordem fixa (o ?sort= é ignorado): as ativas da mais próxima para a mais distante; todas, das mais recentes
-        Sort ordem = soAtivas ? Sort.by("inicio") : Sort.by(Sort.Direction.DESC, "inicio");
+    public Page<ReservaResponse> listar(boolean soAtivas, Long ativoId, Pageable pagina) {
+        // Ordem fixa (o ?sort= é ignorado): as ativas da mais próxima para a mais distante; todas, das mais recentes.
+        // O id desempata as que começam na mesma hora: sem ele, uma delas pode se repetir ou sumir entre as páginas
+        Sort ordem = soAtivas ? Sort.by("inicio", "id") : Sort.by(Sort.Direction.DESC, "inicio", "id");
         Pageable fixa = PageRequest.of(pagina.getPageNumber(), pagina.getPageSize(), ordem);
-        Page<Reserva> encontradas = soAtivas
-                ? reservas.findByStatus(StatusReserva.ATIVA, fixa)
-                : reservas.findAll(fixa);
         Instant agora = Instant.now(relogio);
-        return encontradas.map(reserva -> ReservaResponse.de(reserva, agora));
+        return reservas.listar(soAtivas, ativoId, fixa).map(reserva -> ReservaResponse.de(reserva, agora));
     }
 
     /** As reservas de uma pessoa, das mais recentes, para GET /api/eu/reservas. */
     public Page<ReservaResponse> daPessoa(Long pessoaId, Pageable pagina) {
-        Pageable recentes = PageRequest.of(pagina.getPageNumber(), pagina.getPageSize(), Sort.by(Sort.Direction.DESC, "inicio"));
+        Pageable recentes = PageRequest.of(pagina.getPageNumber(), pagina.getPageSize(),
+                Sort.by(Sort.Direction.DESC, "inicio", "id"));
         Instant agora = Instant.now(relogio);
         return reservas.findByPessoaId(pessoaId, recentes).map(reserva -> ReservaResponse.de(reserva, agora));
     }

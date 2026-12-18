@@ -113,7 +113,7 @@ components:
   passe-etiqueta:
     backgroundColor: "{colors.branco}"
     rounded: "{rounded.raio}"
-    width: "9.5rem"
+    width: "18rem"
   painel-do-dia:
     backgroundColor: "{colors.painel}"
     rounded: "{rounded.painel}"
@@ -141,14 +141,14 @@ components:
 
 **Creative North Star: "Painel de embarque"**
 
-O dia da empresa é um painel de partidas: as saídas e devoluções de empréstimos e reservas em ordem de horário, e a linha atrasada fica acesa até alguém ver. O item é um cartão de embarque: segmentos com rótulo, uma linha picotada e, no canhoto, a etiqueta com o QR e as ações. O Patrimo recusa o modelo de painel administrativo com cartões de KPI e gráficos de enfeite: o que o back-end garante (o atraso, a reserva sem conflito, o valor de hoje, o QR) é o que aparece na tela.
+O dia da empresa é um painel de partidas: as saídas e devoluções de empréstimos e reservas em ordem de horário, e a linha atrasada fica acesa até alguém ver. O item é um cartão de embarque: segmentos com rótulo, uma linha picotada e, no canhoto, a etiqueta com o código de barras, o QR e as ações. O Patrimo recusa o modelo de painel administrativo com cartões de KPI e gráficos de enfeite: o que o back-end garante (o atraso, a reserva sem conflito, o valor de hoje, o QR) é o que aparece na tela.
 
-Todo o Patrimo é escuro, a pedido do Ryan (17/12/2026). A tinta é o chão, os painéis sobem em dois degraus de ardósia, e o texto claro carrega a hierarquia. Há só duas exceções à escuridão: o amarelo de alerta, guardado para o que mudou ou atrasou (no build da 6a, só o atraso), e o quadro branco do QR, para a câmera conseguir ler. A família tipográfica é a de um painel de aeroporto sem o jargão: numerais condensados e tabulares, rótulos curtos em caixa alta, códigos e placas em mono.
+Todo o Patrimo é escuro, a pedido do Ryan (17/12/2026). A tinta é o chão, os painéis sobem em dois degraus de ardósia, e o texto claro carrega a hierarquia. Há só duas exceções à escuridão: o amarelo de alerta, guardado para o que mudou ou atrasou (hoje, só o atraso), e o quadro branco da etiqueta, para a câmera e o leitor conseguirem ler. A família tipográfica é a de um painel de aeroporto sem o jargão: numerais condensados e tabulares, rótulos curtos em caixa alta, códigos e placas em mono.
 
 A fonte de verdade é `frontend/src/tokens.css` (paleta, fontes, raio, movimento e as classes globais `.botao`, `.campo`, `.rotulo`, `.codigo`, `.erro`, `.aviso`, `.oculto`, `.titulo-pagina`, `.titulo-secao`). Os componentes de tela usam CSS Modules ao lado de cada `.tsx`.
 
 **Key Characteristics:**
-- Escuro em toda parte; só o QR é claro.
+- Escuro em toda parte; só a etiqueta é clara.
 - Um amarelo só, e só para mudança e atraso, sempre com texto em tinta.
 - Hierarquia por tipo e degrau de painel, sem sombra decorativa.
 - Tabelas e listas em ordem de tempo, números tabulares.
@@ -172,12 +172,12 @@ Uma escala de tinta e ardósia com texto claro, um amarelo de painel e um vermel
 - **Rótulo** (#8c939b): rótulos em caixa alta, cabeçalhos de tabela, o texto menor nas células, o placeholder, as contagens das abas (6,27 / 5,64 / 5,22).
 - **Aço** (#6b7178): só borda de campo e de botão, e o tracejado do picote (3,95 / 3,55 / 3,29). Como texto não passa de 4,5:1: nunca usar para texto.
 - **Erro** (#ff7a70): a mensagem de erro da API e a borda do campo inválido (7,66 / 6,89 / 6,38).
-- **Branco** (#ffffff): o fundo do QR da etiqueta e o hover do botão principal (texto em tinta, 19,46:1). Mais nada.
+- **Branco** (#ffffff): o fundo da etiqueta e o hover do botão principal (texto em tinta, 19,46:1). Mais nada.
 
 ### Named Rules
 **Regra do Amarelo Único.** O amarelo de alerta só marca o que mudou ou atrasou. A cor nunca informa sozinha: o texto ao lado diz "Atrasado há…" ou "Atrasada".
 
-**Regra do QR Claro.** Nenhum painel, cartão ou seção é claro; só o quadro do QR. O preenchimento claro do botão principal é de controle, não de área.
+**Regra da Etiqueta Clara.** Nenhum painel, cartão ou seção é claro; só a etiqueta. O preenchimento claro do botão principal é de controle, não de área.
 
 **Regra do Aço.** O aço (#6b7178) passa 3:1 para borda de controle e falha como texto. Texto apagado usa rótulo ou texto 2.
 
@@ -208,15 +208,17 @@ As fontes vêm do `@fontsource` em `main.tsx`, só o subconjunto latino e só os
 
 ## Layout
 
-- **Moldura:** barra do topo com `min-height` 56px e `padding` 0 1.75rem; conteúdo com `padding` 1.5rem 1.75rem 3rem. Abaixo de 760px: a marca e a conta numa linha, a navegação embaixo em largura total, a busca do topo some (fica a do acervo), e o conteúdo ganha 6rem embaixo para o polegar.
+- **Moldura:** barra do topo com `min-height` 56px e `padding` 0 1.75rem; conteúdo com `padding` 1.5rem 1.75rem 3rem. Quem encolhe primeiro é a busca (até 10rem). Até 1080px, a navegação desce para uma linha só dela, com a busca ainda em cima. Até 640px, a busca do topo some (fica a do acervo), a navegação vai de ponta a ponta da tela e o conteúdo ganha 6rem embaixo para o polegar. As cinco telas do gestor cabem em 375px; abaixo disso, a navegação rola de lado.
 - **Hoje:** grade `minmax(0, 1fr) 430px` com 1.5rem de vão; o passe fica `sticky` a 1.5rem do topo. Abaixo de 1100px vira uma coluna, com o passe embaixo (até 34rem).
 - **Item:** grade `430px minmax(0, 1fr)` com 2rem; o passe à esquerda, os detalhes à direita até 44rem. Abaixo de 900px, uma coluna com o passe primeiro.
-- **Acervo:** filtros em grade `minmax(14rem, 2fr) repeat(2, minmax(11rem, 1fr)) auto`, duas colunas abaixo de 760px; formulário de cadastro em `repeat(auto-fill, minmax(15rem, 1fr))`.
+- **Listas (Acervo, Movimentos, Pessoas; `Lista.module.css`):** título, contagem e o botão de cadastrar numa linha; o formulário aberto logo abaixo; depois os filtros e a tabela. A busca vai até 40rem. Movimentos troca a busca por abas (Reservas, Empréstimos, Consertos) e um "Mostrar".
+- **Ficha da pessoa:** abre numa linha da tabela, embaixo da pessoa, com dados e acesso lado a lado (`minmax(22rem, 1fr)`); no celular, fica presa na largura da tela enquanto a tabela rola.
+- **Valores e Minha conta:** uma coluna de até 44rem.
 - **Minhas reservas:** uma coluna de até 48rem.
 - **Entrar:** o cartão centralizado, `min(100%, 26rem)`, em `100dvh`.
 - **Ritmo:** múltiplos de 1/8 de rem (0.25, 0.375, 0.5, 0.625, 0.75, 1, 1.25, 1.375, 1.5, 1.75, 2). Célula de tabela 0.75rem 0.625rem; segmento do passe 0.625rem 0; item de lista 0.75rem 0 a 1rem 0 com `border-top` em divisa.
 - **Alvo de toque:** 44px de altura para botão, campo, aba e link da navegação. As exceções do build são a busca do topo e o "Sair" (36px) e o Visto (32px). Numa tela nova, use 44px.
-- **Tabelas largas** ficam dentro de um contêiner com `overflow-x: auto`; nunca encolhem colunas até quebrar o código.
+- **Tabelas largas** ficam dentro de um contêiner com `overflow-x: auto`; nunca encolhem colunas até quebrar o código. O contêiner também é `position: relative`: sem isso, o texto `.oculto` dos botões, que é absoluto, escapa dele e alarga a página no celular.
 
 ## Elevation & Depth
 
@@ -230,7 +232,7 @@ Plano, por degraus de cor: tinta, painel, painel alto. A profundidade vem do deg
 
 ## Shapes
 
-- **Raio** (4px, `--raio`): botões, campos, busca, o botão Visto, o link "Pular para o conteúdo" e o QR.
+- **Raio** (4px, `--raio`): botões, campos, busca, o botão Visto, o link "Pular para o conteúdo" e a etiqueta.
 - **Painel** (6px): o painel do dia.
 - **Cartão** (8px): o passe, o cartão do login e os formulários abertos em linha.
 - **Bordas:** 1px divisa entre itens e em volta dos painéis; 1px aço em controles; 2px texto embaixo da aba ou do link ativo; 2px tracejado aço no picote.
@@ -256,8 +258,9 @@ O componente-assinatura: o cartão de embarque do item. Use para um item por vez
 - **Topo:** código grande em mono e o nome em Barlow 600; o título é `h2` por padrão e `h1` quando o passe é a página (`titulo="h1"`).
 - **Segmentos:** `dl` em duas colunas; cada segmento é `{ rotulo, valor, alerta? }`, com o rótulo em `.rotulo` e o valor em 500. `alerta: true` pinta o valor de amarelo (só para atraso). Placa e número de série entram como `<span className="codigo">`. Campo vazio diz "Não informado".
 - **Picote:** aparece só quando há canhoto (etiqueta ou ações), `aria-hidden`.
-- **Etiqueta:** `etiquetaDe={id}` mostra o SVG de `/api/ativos/{id}/etiqueta.svg` em 9.5rem sobre branco, com `alt` que diz o código. Só para o gestor.
-- **Canhoto (`children`):** as ações, em `flex` com `flex: 1 1 11rem` (lado a lado no desktop, empilhadas no celular, ao alcance do polegar). Pode receber um formulário aberto em linha no lugar dos botões.
+- **Etiqueta:** `etiquetaDe={id}` mostra o SVG de `/api/ativos/{id}/etiqueta.svg` em 18rem sobre branco, com `alt` que diz o código, e o link "Imprimir a etiqueta". As barras vão em cima, de ponta a ponta; embaixo, o QR e o código em letra grande. Só para o gestor.
+- **Canhoto (`children`):** as ações, em `flex` com `flex: 1 1 11rem` (lado a lado no desktop, empilhadas no celular, ao alcance do polegar). Pode receber um formulário aberto em linha no lugar dos botões, sem moldura: ele já está dentro de um cartão.
+- **Quais ações:** a página do item mostra só as que a situação permite, na ordem de `item/acoes.ts`; a primeira é o botão principal.
 
 ### Painel do dia (Hoje)
 A tabela de partidas: hora, código, item, com, movimento, situação, em ordem de tempo.
@@ -268,10 +271,18 @@ A tabela de partidas: hora, código, item, com, movimento, situação, em ordem 
 - Sem escolha, o passe mostra a primeira linha acesa (ou a primeira linha). Com escolha, o passe não troca de item embaixo de quem está agindo.
 
 ### Navegação (Moldura)
-Barra do topo em tinta com a marca, a navegação principal, a busca rápida (vai para `/acervo?busca=`) e a conta com "Sair".
+Barra do topo em tinta com a marca, a navegação principal, a busca rápida e a conta: o nome, que leva a Minha conta, e "Sair". A busca vai para `/acervo?busca=`, mas um código inteiro (`PAT-000123`, digitado ou vindo do leitor) abre o item direto e limpa o campo para a próxima leitura.
 - Links da navegação: texto 2, hover texto, ativo (`aria-current="page"`) com sublinhado de 2px em texto e peso 600.
-- O menu mostra só o que o papel pode: o gestor vê Hoje e Acervo; o colaborador, Acervo e Minhas reservas. As telas da fase 6b entram aqui pelo mesmo `NavLink`, escondidas por papel; as rotas do gestor ficam dentro de `SoGestor`. **Antes de somar links:** a `.nav` de hoje foi feita para dois, e não quebra linha nem rola. Com os sete do plano, resolva primeiro o celular e as larguras médias.
+- O menu mostra só o que o papel pode: o gestor vê Hoje, Acervo, Movimentos, Pessoas e Valores; o colaborador, Acervo e Minhas reservas. As rotas do gestor ficam dentro de `SoGestor`. Um sexto link não cabe em 375px: antes de somar, junte telas.
 - "Pular para o conteúdo" fica fora da tela até receber foco.
+
+### Peças das telas de lista (`componentes/`)
+Uma tela nova começa por elas:
+- **`Tabela`:** recebe a consulta e desenha a linha de cada item; cuida do carregando, do erro, do vazio, das páginas na URL e da atualização que falhou.
+- **`Busca`:** o formulário dos filtros, guardados na URL.
+- **`Formulario`:** o formulário em linha, com envio único, foco no campo recusado e a recusa da API logo acima dos botões. "Cancelar" não responde enquanto o pedido está a caminho.
+- **`DoisToques`:** a ação sem volta fácil. **`Aviso`** e `useRegistro`: a ação de um toque na linha e a frase do que aconteceu, acima da lista.
+- **`Desatualizada`:** a atualização falhou, e o que está na tela é o de antes: a frase diz isso, com "Atualizar" ao lado.
 
 ### Tabelas e listas
 - Tabela: `th` no estilo rótulo, `td` com `border-top` em divisa e `vertical-align: top`; a segunda linha da célula é um `small` em texto menor e cor rótulo. Toda tabela tem `caption` oculta e `scope="col"`.
@@ -285,15 +296,16 @@ Barra do topo em tinta com a marca, a navegação principal, a busca rápida (va
 
 ### Padrões de interação
 
-Estes padrões já estão no build e valem para as telas da fase 6b (reservas, empréstimos, consertos, pessoas e usuários, depreciação, minha conta).
+Valem para todas as telas, e as novas seguem os mesmos.
 
-- **Abrir em linha, nunca modal.** Formulário e confirmação abrem no lugar do botão que os chamou: "Reservar para mim" vira o formulário dentro do canhoto do passe; "Cadastrar item" abre o formulário em painel (`.novo`, 8px, painel) logo abaixo do cabeçalho; "Cancelar" vira "Confirmar cancelamento" e "Manter". Ao abrir, o foco vai para o primeiro campo ou para o botão de confirmar. Ao desistir, volta para o botão que abriu (`autoFocus` guiado por um estado `desistiu` ou `manteve`).
-- **Destrutivo em dois toques.** Hoje só cancelar reserva usa; na 6b, vale para o que não tem volta fácil, como a baixa de um item. Registrar retirada ou devolução é um toque só. O primeiro toque troca o botão por "Confirmar …" (principal, com foco) e "Manter"; só o segundo chama a API. O nome do alvo vai em texto oculto no botão.
+- **Abrir em linha, nunca modal.** Formulário e confirmação abrem no lugar do botão que os chamou: "Reservar para mim" vira o formulário dentro do canhoto do passe; "Cadastrar item" abre o formulário em painel (8px) logo abaixo do cabeçalho; "Cancelar" vira "Confirmar cancelamento" e "Manter". Ao abrir, o foco vai para o primeiro campo ou para o botão de confirmar. Ao desistir, volta para o botão que abriu (`autoFocus` guiado por um estado `desistiu` ou `manteve`).
+- **Destrutivo em dois toques.** Cancelar uma reserva e gerar senha nova usam `DoisToques`; a baixa de um item já tem os dois no formulário ("Dar baixa" e "Confirmar baixa"). Registrar retirada ou devolução é um toque só. O primeiro toque troca o botão por "Confirmar …" (principal, com foco) e "Manter"; só o segundo chama a API. O nome do alvo vai em texto oculto no botão.
 - **`aria-disabled`, nunca `disabled`, durante o pedido.** Um botão desligado perde o foco no meio do pedido. O handler ignora o clique enquanto `isPending`.
 - **Foco depois de uma ação assíncrona.** Ao trocar de rota, o foco vai para o `h1` da tela (Moldura). Com erro de campo, o foco vai para o primeiro `[aria-invalid="true"]`. Quando a ação some com o botão (devolução registrada, reserva cancelada, Visto), o foco vai para um alvo estável: o passe (`aside` com `tabIndex={-1}`), a mensagem de status ou o nome do item na mesma linha. O sucesso de um formulário em linha recebe o foco por ref de callback estável.
 - **`role="status"` fora do conteúdo com `key`.** A mensagem de confirmação fica fora do componente que troca de `key` ou sai da lista (fora do passe no Hoje, acima da lista em Minhas reservas), para continuar lá e ser anunciada quando o conteúdo some.
-- **A API manda.** O menu e os botões escondem o que o papel não pode, mas a permissão é do back-end; o erro dele (ProblemDetail, em português) aparece como veio, perto de onde aconteceu. A recusa do banco por conflito de reserva aparece logo abaixo do período.
-- **Estado na URL** quando o resultado pode ser enviado a alguém (busca, filtros e página do acervo).
+- **A API manda.** O menu e os botões escondem o que o papel não pode, mas a permissão é do back-end; o erro dele (ProblemDetail, em português) aparece como veio, perto de onde aconteceu. Num formulário, a recusa aparece logo acima dos botões, e a tela se atualiza por trás, porque ela costuma dizer que o item mudou. O formulário vale para o registro de quando abriu: se outra pessoa o encerrar, a API recusa.
+- **Estado na URL** quando o resultado pode ser enviado a alguém (busca, filtros, aba e página das listas).
+- **Datas curtas.** `18/12, 16:00`; o ano só aparece quando não é o atual (`15/01/2024, 10:20`). Quem cuida disso é o `formato.ts`.
 
 ### Movimento
 
@@ -308,7 +320,7 @@ Fora isso, só retorno de hover: cor e borda em 160ms (`--rapido`) com `cubic-be
 ### Do:
 - Manter tudo escuro: tinta (#0b0d10) no chão, painel (#151a1f) e painel alto (#1c2127) nos degraus, `color-scheme: dark`.
 - Guardar o amarelo (#ffd400) para mudança e atraso, sempre com texto em tinta quando for fundo.
-- Deixar o QR da etiqueta como a única área clara (fundo #ffffff).
+- Deixar a etiqueta como a única área clara (fundo #ffffff).
 - Usar Barlow Condensed para números e títulos, Barlow para texto e Red Hat Mono para código patrimonial, placa e número de série.
 - Ordenar o que acontece no tempo por horário e mostrar números em tabulares.
 - Mostrar o item na mão como passe, com segmentos rotulados, picote e ações no canhoto.

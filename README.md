@@ -3,11 +3,15 @@
 **Acervo patrimonial**: o sistema que uma empresa usa para controlar os seus bens, de notebooks, TVs, impressoras e celulares a móveis, eletrodomésticos, carros e motos.
 
 > [!NOTE]
-> Em construção, na **fase 6 de 7**. A API já cadastra ativos e pessoas, empresta, reserva sem conflito, manda para o conserto, dá baixa, mostra a linha do tempo, calcula a depreciação, gera a etiqueta com QR code de cada item e tem login com dois papéis, gestor e colaborador. A interface em React, toda em modo escuro, já tem o painel do dia, a página do item (a que o QR abre), o acervo e as reservas do colaborador; as telas de empréstimos, consertos, pessoas e depreciação chegam na segunda parte da fase.
+> **Fases 1 a 6 de 7 prontas.** Tudo o que o gestor e o colaborador fazem no dia a dia já está na interface em React, toda em modo escuro: o painel do dia, o acervo, a página de cada item, os movimentos (reservas, empréstimos e consertos), as pessoas com os seus acessos, o relatório do contador e a conta de cada um. Falta a fase 7: dados de demonstração, testes de ponta a ponta no navegador e acabamento.
 
 ![Painel Hoje: as saídas e devoluções do dia, com dois atrasos acesos em amarelo e, ao lado, o cartão do item escolhido, com a etiqueta e os botões de registrar a devolução e avisar a pessoa](docs/hoje.png)
 
-O gestor abre o dia no computador. O colaborador aponta a câmera do celular para a etiqueta e reserva dali mesmo:
+O gestor abre o dia no computador. Na página de cada item, os botões são só os que a situação dele permite agora, e a etiqueta está pronta para imprimir:
+
+![Página do item para o gestor: o cartão de um carro em uso, com quem está e quando volta, a etiqueta com código de barras e QR, e os botões de registrar a devolução, reservar, registrar conserto, dar baixa e editar; ao lado, as próximas reservas, o valor de hoje e a linha do tempo](docs/item.png)
+
+O colaborador aponta a câmera do celular para a etiqueta e reserva dali mesmo:
 
 <img src="docs/item-celular.png" width="300" alt="Página do item no celular: situação, categoria, local, modelo e o botão Reservar para mim">
 
@@ -15,14 +19,14 @@ O gestor abre o dia no computador. O colaborador aponta a câmera do celular par
 
 - Cadastro de ativos com **código patrimonial gerado pelo banco** (`PAT-000001`): é o que vai impresso na etiqueta, e nunca muda.
 - 23 categorias, da informática à frota pesada, cada uma com vida útil e valor residual editáveis. Carros, motos, caminhões, vans e ônibus exigem placa, que entra padronizada (`rio-2a18` vira `RIO2A18`) e não se repete.
-- Lista com filtros (categoria, status, busca por nome, código ou placa), paginação e ordenação por uma lista fixa de campos.
+- Lista com filtros (categoria, status, busca por nome, código, placa ou número de série), paginação e ordenação por uma lista fixa de campos.
 - **Empréstimos** com devolução prevista opcional e a lista dos atrasados. O "hoje" é o dia de São Paulo, não o do servidor.
 - **Reservas** de carros e itens compartilhados por horário, **sem reserva dupla**: quem garante é o próprio banco. Tem a lista do que está livre num horário (`GET /api/ativos/disponiveis`) e a agenda de cada item.
 - **Consertos** com fornecedor, custo e resultado. Sem conserto, o item recebe baixa sozinho.
 - **Baixa** com motivo (venda, descarte, perda, roubo). É definitiva, e o item continua no banco por causa do histórico.
 - **Linha do tempo** de cada item (`GET /api/ativos/{id}/historico`), com empréstimos, retiradas de reserva, consertos e o custo total deles.
 - **Depreciação** linear e mensal de cada item numa data (`GET /api/ativos/{id}/depreciacao?em=2026-12-31`), e o **patrimônio em CSV** (`GET /api/relatorios/patrimonio.csv`), pronto para o Excel.
-- **Etiqueta com QR code** em SVG, para imprimir (`GET /api/ativos/{id}/etiqueta.svg`).
+- **Etiqueta com QR code e código de barras** em SVG, para imprimir (`GET /api/ativos/{id}/etiqueta.svg`).
 - **Login e permissões**: o gestor faz tudo; o colaborador consulta o acervo e reserva para si.
 - Erros sempre no mesmo formato, o **ProblemDetail (RFC 9457)**, com mensagens em português:
 
@@ -126,8 +130,11 @@ A vida útil inicial de cada categoria vem do Anexo III da [IN RFB nº 1.700/201
 
 ### Etiqueta e relatório
 
-- A etiqueta é um SVG de 30 mm de largura, com o QR e o código embaixo. O QR leva o link `<endereço>/a/PAT-000123`, com o endereço configurável (`patrimo.etiqueta.endereco`). O link abre a página do item na interface; sem login, pede o login e depois volta para o item.
-- O QR usa correção de erro nível Q: ainda é lido com 25% dele arranhado. Um teste desenha o SVG numa imagem e confere que o leitor do ZXing lê o link certo.
+- A etiqueta é um SVG de 50 × 30 mm, com três jeitos de chegar ao mesmo item:
+  - o **QR** é para a câmera do celular. Ele leva o link `<endereço>/a/PAT-000123`, com o endereço configurável (`patrimo.etiqueta.endereco`). Sem login, a página pede o login e depois volta para o item;
+  - o **código de barras** (Code 128) é para o leitor USB do gestor, que "digita" o código na busca do topo e abre o item;
+  - o **código em letra grande** é para digitar na mesma busca quando a etiqueta está estragada demais para os dois.
+- O QR usa correção de erro nível Q: ainda é lido com 25% dele arranhado. Os testes desenham o SVG numa imagem, estragam pedaços dela e conferem que o leitor do ZXing ainda chega ao item.
 - O CSV abre direto no Excel brasileiro: separador `;`, vírgula decimal e BOM UTF-8, para os acentos saírem certos.
 - Um nome que começa com `=`, `+`, `-` ou `@` sai com um `'` na frente. Sem isso, um item chamado `=HYPERLINK(...)` viraria uma fórmula ao abrir a planilha (injeção de CSV).
 
@@ -148,7 +155,7 @@ O login é por sessão, com o Spring Security: `POST /api/login` com os campos `
 - O cookie da sessão é `HttpOnly` e `SameSite=Lax`. Lax, e não Strict, porque o link do QR abre no celular vindo de fora.
 - **Senhas** seguem a [NIST SP 800-63B-4](https://pages.nist.gov/800-63-4/sp800-63b.html): no mínimo 15 caracteres, sem regra de maiúscula, número ou símbolo, e sem troca periódica. Ficam em bcrypt (`{bcrypt}$2a$...`).
 - O bcrypt só lê os primeiros 72 bytes da senha. Por isso a API recusa uma senha nova com mais de 72 bytes em UTF-8 (cada letra com acento conta 2), em vez de cortar o resto em silêncio.
-- O gestor dá login a uma pessoa (`POST /api/usuarios`) e recebe uma senha temporária, que aparece uma vez só. A pessoa troca em `PUT /api/eu/senha`. Não dá para desativar nem rebaixar o último gestor.
+- O gestor dá o acesso a uma pessoa na ficha dela, em Pessoas, e recebe uma senha temporária, que aparece uma vez só. A pessoa troca em Minha conta. Não dá para desativar nem rebaixar o último gestor.
 - **Fica para depois**:
   - o limite de tentativas de login e a lista de senhas vazadas que a NIST pede (fase 7);
   - o segundo fator e o "esqueci minha senha" por e-mail;
@@ -173,7 +180,7 @@ Na primeira subida, o Patrimo cria o gestor `admin@patrimo.local` com uma senha 
 docker compose logs app | grep "Primeiro acesso"
 ```
 
-Entre na interface com esse e-mail e essa senha. Para trocar a senha, use o Swagger: entre em `POST /api/login` ("Try it out", e-mail e senha) e depois em `PUT /api/eu/senha`. O Swagger devolve o token de CSRF sozinho.
+Entre na interface com esse e-mail e essa senha, e troque a senha em Minha conta (o seu nome, no topo). Para testar a API pelo Swagger, entre antes em `POST /api/login` ("Try it out", e-mail e senha): o Swagger devolve o token de CSRF sozinho.
 
 ### Para desenvolver
 
@@ -201,11 +208,11 @@ Na imagem Docker, o build do Vite entra no jar, e o próprio Spring entrega a in
 |---|---|---|
 | Regras, sem banco | JUnit 5, Mockito, AssertJ | as 16 combinações da tabela de status; os limites da política de reserva (3 dias exatos passam, 1 minuto a mais não); a depreciação nos casos de borda |
 | HTTP | `@WebMvcTest`, MockMvc | campo inválido devolve 400 com o nome de cada campo |
-| Ponta a ponta | Testcontainers + PostgreSQL 19 | o ciclo inteiro de um notebook até a baixa; a folga entre reservas; 10 empréstimos e 10 reservas simultâneos do mesmo item; a etiqueta lida de volta pelo leitor de QR |
+| Ponta a ponta | Testcontainers + PostgreSQL 19 | o ciclo inteiro de um notebook até a baixa; a folga entre reservas; 10 empréstimos e 10 reservas simultâneos do mesmo item; a etiqueta lida de volta, o QR e as barras |
 | Segurança | MockMvc e HTTP de verdade, com cookies | cada rota como anônimo, colaborador e gestor; o login sem o token de CSRF; a senha de 100 caracteres que devolve 401, e não 500 |
-| Interface | Vitest, Testing Library, axe-core | quem abre o QR sem login entra e volta para o item; a linha atrasada fica acesa até o "Visto"; o token de CSRF só vai em quem escreve; nenhuma tela com erro de acessibilidade |
+| Interface | Vitest, Testing Library, axe-core | quem abre o QR sem login entra e volta para o item; a linha atrasada fica acesa até o "Visto"; se o item troca de mãos com o formulário aberto, a devolução não entra no empréstimo de outra pessoa; o token de CSRF só vai em quem escreve; nenhuma tela com erro de acessibilidade |
 
-A API tem 326 testes, com 99% das linhas e 95% dos ramos cobertos (JaCoCo), e a interface tem 27. O CI roda tudo a cada push.
+A API tem 334 testes, com 99% das linhas e 95% dos ramos cobertos (JaCoCo), e a interface tem 65. O CI roda tudo a cada push.
 
 Os relógios dos testes de unidade são parados (`Clock.fixed`). Um deles marca 23h de 10/03 em São Paulo, que já é 11/03 no servidor (UTC), e confere que um empréstimo que vence no dia 10 ainda não aparece como atrasado.
 
@@ -215,10 +222,9 @@ Os testes de integração usam um Postgres de verdade, não um H2 parecido. Um b
 
 Java 21 · Spring Boot 4.2 (Web MVC, Data JPA, Validation, Security) · PostgreSQL 19 · Flyway · springdoc-openapi · ZXing · React 19 · TypeScript · Vite · TanStack Query · JUnit 5 · Testcontainers · JaCoCo · Vitest · Testing Library · axe-core · Docker · GitHub Actions
 
-## Próximas fases
+## Próxima fase
 
-6. Interface em React, segunda parte: reservas, empréstimos, consertos, pessoas e usuários, depreciação e minha conta
-7. Dados de demonstração e acabamento
+7. Dados de demonstração, testes de ponta a ponta no navegador, limite de tentativas de login e acabamento
 
 ## Licença
 

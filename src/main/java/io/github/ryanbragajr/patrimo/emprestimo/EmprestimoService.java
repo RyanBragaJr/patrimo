@@ -37,15 +37,12 @@ public class EmprestimoService {
         this.relogio = relogio;
     }
 
-    public Page<EmprestimoResponse> listar(boolean soAbertos, Pageable pagina) {
+    public Page<EmprestimoResponse> listar(boolean soAbertos, Long ativoId, Pageable pagina) {
         // Ordem fixa, dos mais recentes: o ?sort= é ignorado (um campo que não existe virava erro 500)
         Pageable recentes = PageRequest.of(pagina.getPageNumber(), pagina.getPageSize(),
                 Sort.by(Sort.Direction.DESC, "retiradoEm"));
-        Page<Emprestimo> encontrados = soAbertos
-                ? emprestimos.findByDevolvidoEmIsNull(recentes)
-                : emprestimos.findAll(recentes);
         LocalDate hoje = LocalDate.now(relogio);
-        return encontrados.map(emprestimo -> EmprestimoResponse.de(emprestimo, hoje));
+        return emprestimos.listar(soAbertos, ativoId, recentes).map(emprestimo -> EmprestimoResponse.de(emprestimo, hoje));
     }
 
     /** Os empréstimos de uma pessoa, dos mais recentes, para GET /api/eu/emprestimos. */

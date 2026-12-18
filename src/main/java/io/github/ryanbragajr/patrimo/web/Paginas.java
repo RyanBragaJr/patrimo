@@ -17,7 +17,7 @@ public class Paginas implements WebMvcConfigurer {
      * tem dado nenhum, os dados vêm da API). Uma tela nova entra aqui e já funciona nos dois.
      */
     public static final String[] ROTAS = {"/", "/entrar", "/hoje", "/acervo", "/acervo/{id}", "/a/{codigo}",
-            "/minhas-reservas"};
+            "/movimentos", "/pessoas", "/valores", "/minhas-reservas", "/minha-conta"};
 
     @Override
     public void addViewControllers(ViewControllerRegistry registro) {

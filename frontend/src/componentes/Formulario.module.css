@@ -1,0 +1,36 @@
+.formulario {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  padding: 1.25rem 1.375rem;
+  border: 1px solid var(--divisa);
+  border-radius: 8px;
+  background: var(--painel);
+}
+
+.formulario :global(.titulo-secao) {
+  margin-bottom: 0;
+}
+
+.grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
+  align-items: start;
+  gap: 1rem 1.25rem;
+}
+
+/* Um aviso ou um grupo de campos ocupa a linha inteira da grade */
+.grade > :is(p, fieldset) {
+  grid-column: 1 / -1;
+}
+
+.grade > p {
+  max-width: 65ch;
+  color: var(--texto-2);
+}
+
+.botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+}

@@ -16,9 +16,8 @@
 
 .barra {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem 2rem;
+  gap: 0.5rem 1.75rem;
   min-height: 56px;
   padding: 0 1.75rem;
   border-bottom: 1px solid var(--divisa);
@@ -30,14 +29,18 @@
   text-decoration: none;
 }
 
+/* Com as cinco telas do gestor, o menu rola de lado no celular em vez de quebrar em duas linhas */
 .nav {
   display: flex;
+  flex: none;
   align-self: stretch;
   gap: 0.25rem;
+  overflow-x: auto;
 }
 
 .nav a {
   display: flex;
+  flex: none;
   align-items: center;
   min-height: 44px;
   padding: 0 0.875rem;
@@ -51,18 +54,26 @@
   color: var(--texto);
 }
 
+/* Para dentro: a área que rola cortaria o contorno */
+.nav a:focus-visible {
+  outline-offset: -2px;
+}
+
 .nav a[aria-current='page'] {
   border-bottom-color: var(--texto);
   color: var(--texto);
   font-weight: 600;
 }
 
+/* Quem encolhe primeiro é a busca, não o menu nem o nome */
 .busca {
+  flex: 0 100 20rem;
+  min-width: 10rem;
   margin-left: auto;
 }
 
 .busca input {
-  width: 20rem;
+  width: 100%;
   height: 36px;
   padding: 0 0.75rem;
   border: 1px solid var(--aco);
@@ -77,13 +88,29 @@
 
 .eu {
   display: flex;
+  flex: none;
   align-items: center;
   gap: 0.75rem;
+  min-width: 0;
   color: var(--texto-2);
   font-size: 0.875rem;
 }
 
+.conta {
+  position: relative;
+  max-width: 12rem;
+  overflow: hidden;
+  line-height: 44px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.conta:focus-visible {
+  outline-offset: -2px;
+}
+
 .sair {
+  flex: none;
   min-height: 36px;
   padding: 0 0.75rem;
   border: 1px solid var(--aco);
@@ -100,24 +127,45 @@
   padding: 1.5rem 1.75rem 3rem;
 }
 
-/* No celular: marca e conta numa linha, o menu embaixo; a busca fica na tela do acervo */
-@media (max-width: 760px) {
+/* Sem lugar para tudo numa linha: o menu desce para a dele, e a busca continua em cima */
+@media (max-width: 1080px) {
+  .barra {
+    flex-wrap: wrap;
+    padding-top: 0.25rem;
+  }
+
+  .nav {
+    order: 1;
+    width: 100%;
+  }
+}
+
+/* No celular, a busca fica na tela do acervo */
+@media (max-width: 640px) {
   .barra {
     gap: 0 1rem;
     padding: 0.5rem 1rem 0;
   }
 
-  .eu {
-    margin-left: auto;
-  }
-
-  .nav {
-    order: 3;
-    width: 100%;
-  }
-
   .busca {
     display: none;
+  }
+
+  /* De ponta a ponta da tela: as cinco telas do gestor cabem em 375px, e abaixo disso o menu rola */
+  .nav {
+    width: calc(100% + 2rem);
+    margin: 0 -1rem;
+    padding: 0 0.5rem;
+    gap: 0;
+  }
+
+  .nav a {
+    padding: 0 0.5rem;
+  }
+
+  .eu {
+    flex: 0 1 auto;
+    margin-left: auto;
   }
 
   .conteudo {

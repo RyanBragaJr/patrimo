@@ -25,8 +25,9 @@ class EmprestimoController {
     }
 
     @GetMapping
-    Page<EmprestimoResponse> listar(@RequestParam(defaultValue = "false") boolean abertos, Pageable pagina) {
-        return servico.listar(abertos, pagina);
+    Page<EmprestimoResponse> listar(@RequestParam(defaultValue = "false") boolean abertos,
+            @RequestParam(required = false) Long ativoId, Pageable pagina) {
+        return servico.listar(abertos, ativoId, pagina);
     }
 
     @GetMapping("/atrasados")

@@ -1,0 +1,17 @@
+.tela {
+  display: grid;
+  gap: 1rem;
+  max-width: 44rem;
+}
+
+.formulario {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 1rem;
+  margin-top: 0.5rem;
+}
+
+.nota {
+  color: var(--texto-2);
+}

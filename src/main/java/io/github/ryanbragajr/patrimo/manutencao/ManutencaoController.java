@@ -24,8 +24,9 @@ class ManutencaoController {
     }
 
     @GetMapping
-    Page<ManutencaoResponse> listar(@RequestParam(defaultValue = "false") boolean abertas, Pageable pagina) {
-        return servico.listar(abertas, pagina);
+    Page<ManutencaoResponse> listar(@RequestParam(defaultValue = "false") boolean abertas,
+            @RequestParam(required = false) Long ativoId, Pageable pagina) {
+        return servico.listar(abertas, ativoId, pagina);
     }
 
     @GetMapping("/{id}")

@@ -24,7 +24,8 @@ public interface AtivoRepository extends JpaRepository<Ativo, Long> {
               and (:padrao is null
                    or lower(a.nome) like :padrao
                    or lower(a.codigo) like :padrao
-                   or lower(a.placa) like :padrao)
+                   or lower(a.placa) like :padrao
+                   or lower(a.numeroSerie) like :padrao)
             """)
     Page<Ativo> buscar(Long categoriaId, StatusAtivo status, String padrao, Pageable pagina);
 

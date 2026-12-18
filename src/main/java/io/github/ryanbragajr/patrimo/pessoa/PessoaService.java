@@ -22,8 +22,9 @@ public class PessoaService {
     }
 
     public Page<PessoaResponse> listar(String busca, Pageable pagina) {
-        // Ordem fixa, por nome: o ?sort= é ignorado (um campo que não existe virava erro 500)
-        Pageable porNome = PageRequest.of(pagina.getPageNumber(), pagina.getPageSize(), Sort.by("nome"));
+        // Ordem fixa, por nome: o ?sort= é ignorado (um campo que não existe virava erro 500). O id desempata os nomes
+        // iguais: sem ele, a mesma pessoa podia aparecer em duas páginas, e outra em nenhuma
+        Pageable porNome = PageRequest.of(pagina.getPageNumber(), pagina.getPageSize(), Sort.by("nome", "id"));
         return pessoas.buscar(Texto.padraoDeBusca(busca), porNome).map(PessoaResponse::de);
     }
 

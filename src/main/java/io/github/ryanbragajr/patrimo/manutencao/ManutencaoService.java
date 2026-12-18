@@ -39,14 +39,11 @@ public class ManutencaoService {
         this.relogio = relogio;
     }
 
-    public Page<ManutencaoResponse> listar(boolean soAbertas, Pageable pagina) {
+    public Page<ManutencaoResponse> listar(boolean soAbertas, Long ativoId, Pageable pagina) {
         // Ordem fixa, dos mais recentes: o ?sort= é ignorado (um campo que não existe virava erro 500)
         Pageable recentes = PageRequest.of(pagina.getPageNumber(), pagina.getPageSize(),
                 Sort.by(Sort.Direction.DESC, "abertaEm"));
-        Page<Manutencao> encontradas = soAbertas
-                ? manutencoes.findByFechadaEmIsNull(recentes)
-                : manutencoes.findAll(recentes);
-        return encontradas.map(ManutencaoResponse::de);
+        return manutencoes.listar(soAbertas, ativoId, recentes).map(ManutencaoResponse::de);
     }
 
     public ManutencaoResponse buscar(Long id) {

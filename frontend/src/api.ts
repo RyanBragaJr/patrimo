@@ -36,9 +36,35 @@ export type Movimento = {
 }
 export type DiaDeHoje = { dia: string; movimentos: Movimento[]; noConserto: number }
 
+type AtivoResumo = { id: number; codigo: string; nome: string }
+
+export type Emprestimo = {
+  id: number
+  ativo: AtivoResumo
+  pessoa: Pessoa
+  retiradoEm: string
+  devolucaoPrevista: string | null
+  devolvidoEm: string | null
+  atrasado: boolean
+}
+
+export type Manutencao = {
+  id: number
+  ativo: AtivoResumo
+  abertaEm: string
+  problema: string
+  fornecedor: string | null
+  fechadaEm: string | null
+  resultado: 'CONSERTADO' | 'SEM_CONSERTO' | null
+  custo: number | null
+}
+
+/** A senha temporária só vem nesta resposta: o banco guarda apenas o hash. */
+export type SenhaTemporaria = { usuario: Eu; senhaTemporaria: string }
+
 export type Reserva = {
   id: number
-  ativo: { id: number; codigo: string; nome: string }
+  ativo: AtivoResumo
   pessoa: Pessoa
   inicio: string
   fim: string
@@ -96,4 +122,16 @@ export async function api<T>(caminho: string, opcoes: RequestInit & { json?: unk
     throw new ErroDaApi(resposta.status, problema.detail ?? 'O Patrimo não conseguiu responder. Tente de novo.', problema.campos)
   }
   return (resposta.status === 204 ? undefined : await resposta.json()) as T
+}
+
+/** Todas as páginas de uma lista, de 100 em 100 (o máximo da API): para um select ou para procurar em toda ela. */
+export async function tudo<T>(caminho: string): Promise<T[]> {
+  const itens: T[] = []
+  const separador = caminho.includes('?') ? '&' : '?'
+  for (let pagina = 0, paginas = 1; pagina < paginas; pagina++) {
+    const { content, page } = await api<Pagina<T>>(`${caminho}${separador}page=${pagina}&size=100`)
+    itens.push(...content)
+    paginas = page.totalPages
+  }
+  return itens
 }

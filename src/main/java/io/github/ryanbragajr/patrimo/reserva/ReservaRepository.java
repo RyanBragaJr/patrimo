@@ -13,12 +13,14 @@ import org.springframework.data.jpa.repository.Query;
 // Público: o histórico lê as retiradas de cada item
 public interface ReservaRepository extends JpaRepository<Reserva, Long> {
 
-    @Override
+    // Sem ativoId, as de todos os itens
     @EntityGraph(attributePaths = {"ativo", "pessoa"})
-    Page<Reserva> findAll(Pageable pagina);
-
-    @EntityGraph(attributePaths = {"ativo", "pessoa"})
-    Page<Reserva> findByStatus(StatusReserva status, Pageable pagina);
+    @Query("""
+            select r from Reserva r
+            where (:soAtivas = false or r.status = io.github.ryanbragajr.patrimo.reserva.StatusReserva.ATIVA)
+              and (:ativoId is null or r.ativo.id = :ativoId)
+            """)
+    Page<Reserva> listar(boolean soAtivas, Long ativoId, Pageable pagina);
 
     @EntityGraph(attributePaths = {"ativo", "pessoa"})
     Page<Reserva> findByPessoaId(Long pessoaId, Pageable pagina);
