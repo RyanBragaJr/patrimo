@@ -1,4 +1,4 @@
-# Sobe o banco e o Patrimo: docker compose up --build   e abra http://localhost:8093/swagger-ui.html
+# Sobe o banco e o Patrimo: docker compose up --build   e abra http://localhost:8093 (a interface) ou http://localhost:8093/swagger-ui.html (a API)
 # As portas abrem só em 127.0.0.1: nada fica exposto na rede.
 services:
   db:

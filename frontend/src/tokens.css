@@ -1,0 +1,215 @@
+/*
+ * O Painel de embarque, todo em modo escuro (PRODUCT.md, pedido do Ryan em 17/12/2026).
+ * Contraste conferido contra o fundo e os dois painéis; o amarelo é só para o que mudou ou atrasou.
+ */
+:root {
+  color-scheme: dark;
+  --tinta: #0b0d10;
+  --painel: #151a1f;
+  --painel-alto: #1c2127;
+  --divisa: #2a3139; /* linha entre itens: decoração, não precisa de 3:1 */
+  --texto: #e8e9eb; /* 13,3 a 16,0 */
+  --texto-2: #a3aab2; /* 6,9 a 8,3 */
+  --rotulo: #8c939b; /* 5,2 a 6,3 */
+  --aco: #6b7178; /* só borda de campo (3:1); como texto não passa */
+  --alerta: #ffd400; /* sempre com texto --tinta (13,6) */
+  --erro: #ff7a70; /* 6,4 a 7,7 */
+
+  --fonte-texto: 'Barlow', system-ui, sans-serif;
+  --fonte-painel: 'Barlow Condensed', 'Barlow', system-ui, sans-serif;
+  --fonte-codigo: 'Red Hat Mono', ui-monospace, monospace;
+
+  --raio: 4px;
+  --rapido: 160ms;
+  --saida: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--tinta);
+  color: var(--texto);
+  font: 400 1rem/1.5 var(--fonte-texto);
+  -webkit-font-smoothing: antialiased;
+  caret-color: var(--texto);
+  scrollbar-color: var(--aco) var(--tinta);
+}
+
+h1,
+h2,
+h3,
+p,
+dl,
+dd,
+ol,
+ul,
+fieldset {
+  margin: 0;
+}
+
+ol,
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: var(--texto);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+::selection {
+  background: #3a4552;
+  color: var(--texto);
+}
+
+:focus-visible {
+  outline: 2px solid var(--texto);
+  outline-offset: 2px;
+}
+
+/* A família do painel: rótulo curto em caixa alta, códigos em mono, números tabulares */
+.rotulo {
+  font: 600 0.75rem/1.2 var(--fonte-painel);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--rotulo);
+}
+
+.codigo {
+  font-family: var(--fonte-codigo);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Botões e campos de todas as telas */
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 1px solid var(--aco);
+  border-radius: var(--raio);
+  background: transparent;
+  color: var(--texto);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--rapido) var(--saida),
+    border-color var(--rapido) var(--saida);
+}
+
+.botao:hover {
+  background: var(--painel-alto);
+  border-color: var(--texto-2);
+}
+
+.botao:disabled,
+.botao[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.botao-principal {
+  background: var(--texto);
+  border-color: var(--texto);
+  color: var(--tinta);
+}
+
+.botao-principal:hover {
+  background: #fff;
+  border-color: #fff;
+}
+
+.campo {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.campo input,
+.campo select,
+.campo textarea {
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--aco);
+  border-radius: var(--raio);
+  background: var(--tinta);
+}
+
+.campo :is(input, select, textarea):focus-visible {
+  outline-offset: 0;
+  border-color: var(--texto);
+}
+
+.campo [aria-invalid='true'] {
+  border-color: var(--erro);
+}
+
+.campo ::placeholder {
+  color: var(--rotulo);
+  opacity: 1;
+}
+
+.erro {
+  color: var(--erro);
+  font-size: 0.875rem;
+}
+
+/* O que se repete entre as telas */
+.aviso {
+  padding: 2rem 0;
+  color: var(--texto-2);
+}
+
+.titulo-pagina {
+  font: 700 2.125rem/1.1 var(--fonte-painel);
+  letter-spacing: 0.01em;
+}
+
+.titulo-secao {
+  margin-bottom: 0.75rem;
+  font: 600 0.8125rem/1.2 var(--fonte-painel);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--rotulo);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

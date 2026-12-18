@@ -6,6 +6,7 @@ import io.github.ryanbragajr.patrimo.categoria.CategoriaRepository;
 import io.github.ryanbragajr.patrimo.erro.ConflitoException;
 import io.github.ryanbragajr.patrimo.erro.NaoEncontradoException;
 import io.github.ryanbragajr.patrimo.erro.RegraVioladaException;
+import java.util.Locale;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -30,6 +31,12 @@ public class AtivoService {
 
     public AtivoResponse buscar(Long id) {
         return AtivoResponse.de(obter(id));
+    }
+
+    public AtivoResponse buscarPorCodigo(String codigo) {
+        return ativos.findByCodigo(codigo.toUpperCase(Locale.ROOT))
+                .map(AtivoResponse::de)
+                .orElseThrow(() -> new NaoEncontradoException("Nenhum item com o código " + codigo + "."));
     }
 
     @Transactional

@@ -1,0 +1,126 @@
+.pular {
+  position: absolute;
+  top: -4rem;
+  left: 1rem;
+  z-index: 10;
+  padding: 0.5rem 1rem;
+  border-radius: var(--raio);
+  background: var(--texto);
+  color: var(--tinta);
+  font-weight: 600;
+}
+
+.pular:focus {
+  top: 0.5rem;
+}
+
+.barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 2rem;
+  min-height: 56px;
+  padding: 0 1.75rem;
+  border-bottom: 1px solid var(--divisa);
+}
+
+.marca {
+  font: 700 1.375rem/1 var(--fonte-painel);
+  letter-spacing: 0.02em;
+  text-decoration: none;
+}
+
+.nav {
+  display: flex;
+  align-self: stretch;
+  gap: 0.25rem;
+}
+
+.nav a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.875rem;
+  border-bottom: 2px solid transparent;
+  color: var(--texto-2);
+  text-decoration: none;
+  transition: color var(--rapido) var(--saida);
+}
+
+.nav a:hover {
+  color: var(--texto);
+}
+
+.nav a[aria-current='page'] {
+  border-bottom-color: var(--texto);
+  color: var(--texto);
+  font-weight: 600;
+}
+
+.busca {
+  margin-left: auto;
+}
+
+.busca input {
+  width: 20rem;
+  height: 36px;
+  padding: 0 0.75rem;
+  border: 1px solid var(--aco);
+  border-radius: var(--raio);
+  background: var(--painel);
+}
+
+.busca input::placeholder {
+  color: var(--rotulo);
+  opacity: 1;
+}
+
+.eu {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--texto-2);
+  font-size: 0.875rem;
+}
+
+.sair {
+  min-height: 36px;
+  padding: 0 0.75rem;
+  border: 1px solid var(--aco);
+  border-radius: var(--raio);
+  background: none;
+  cursor: pointer;
+}
+
+.sair:hover {
+  border-color: var(--texto-2);
+}
+
+.conteudo {
+  padding: 1.5rem 1.75rem 3rem;
+}
+
+/* No celular: marca e conta numa linha, o menu embaixo; a busca fica na tela do acervo */
+@media (max-width: 760px) {
+  .barra {
+    gap: 0 1rem;
+    padding: 0.5rem 1rem 0;
+  }
+
+  .eu {
+    margin-left: auto;
+  }
+
+  .nav {
+    order: 3;
+    width: 100%;
+  }
+
+  .busca {
+    display: none;
+  }
+
+  .conteudo {
+    padding: 1rem 1rem 6rem;
+  }
+}

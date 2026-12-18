@@ -3,7 +3,13 @@
 **Acervo patrimonial**: o sistema que uma empresa usa para controlar os seus bens, de notebooks, TVs, impressoras e celulares a móveis, eletrodomésticos, carros e motos.
 
 > [!NOTE]
-> Em construção, na **fase 5 de 7**. A API já cadastra ativos e pessoas, empresta, reserva sem conflito, manda para o conserto, dá baixa, mostra a linha do tempo, calcula a depreciação, gera a etiqueta com QR code de cada item e tem login com dois papéis, gestor e colaborador. A interface em React chega na próxima fase.
+> Em construção, na **fase 6 de 7**. A API já cadastra ativos e pessoas, empresta, reserva sem conflito, manda para o conserto, dá baixa, mostra a linha do tempo, calcula a depreciação, gera a etiqueta com QR code de cada item e tem login com dois papéis, gestor e colaborador. A interface em React, toda em modo escuro, já tem o painel do dia, a página do item (a que o QR abre), o acervo e as reservas do colaborador; as telas de empréstimos, consertos, pessoas e depreciação chegam na segunda parte da fase.
+
+![Painel Hoje: as saídas e devoluções do dia, com dois atrasos acesos em amarelo e, ao lado, o cartão do item escolhido, com a etiqueta e os botões de registrar a devolução e avisar a pessoa](docs/hoje.png)
+
+O gestor abre o dia no computador. O colaborador aponta a câmera do celular para a etiqueta e reserva dali mesmo:
+
+<img src="docs/item-celular.png" width="300" alt="Página do item no celular: situação, categoria, local, modelo e o botão Reservar para mim">
 
 ## O que já funciona
 
@@ -120,7 +126,7 @@ A vida útil inicial de cada categoria vem do Anexo III da [IN RFB nº 1.700/201
 
 ### Etiqueta e relatório
 
-- A etiqueta é um SVG de 30 mm de largura, com o QR e o código embaixo. O QR leva o link `<endereço>/a/PAT-000123`, com o endereço configurável (`patrimo.etiqueta.endereco`). A página que esse link abre chega com a interface, na fase 6.
+- A etiqueta é um SVG de 30 mm de largura, com o QR e o código embaixo. O QR leva o link `<endereço>/a/PAT-000123`, com o endereço configurável (`patrimo.etiqueta.endereco`). O link abre a página do item na interface; sem login, pede o login e depois volta para o item.
 - O QR usa correção de erro nível Q: ainda é lido com 25% dele arranhado. Um teste desenha o SVG numa imagem e confere que o leitor do ZXing lê o link certo.
 - O CSV abre direto no Excel brasileiro: separador `;`, vírgula decimal e BOM UTF-8, para os acentos saírem certos.
 - Um nome que começa com `=`, `+`, `-` ou `@` sai com um `'` na frente. Sem isso, um item chamado `=HYPERLINK(...)` viraria uma fórmula ao abrir a planilha (injeção de CSV).
@@ -157,6 +163,7 @@ Só precisa do Docker:
 docker compose up --build
 ```
 
+- Interface: <http://localhost:8093/>
 - API: <http://localhost:8093/api/ativos>
 - Swagger UI: <http://localhost:8093/swagger-ui.html>
 
@@ -166,16 +173,27 @@ Na primeira subida, o Patrimo cria o gestor `admin@patrimo.local` com uma senha 
 docker compose logs app | grep "Primeiro acesso"
 ```
 
-No Swagger, entre em `POST /api/login` ("Try it out", e-mail e senha) e troque a senha em `PUT /api/eu/senha`. O Swagger devolve o token de CSRF sozinho.
+Entre na interface com esse e-mail e essa senha. Para trocar a senha, use o Swagger: entre em `POST /api/login` ("Try it out", e-mail e senha) e depois em `PUT /api/eu/senha`. O Swagger devolve o token de CSRF sozinho.
 
 ### Para desenvolver
 
-Precisa do Java 21 e do Docker. O Maven vem junto, pelo wrapper (`mvnw`; no Windows, `mvnw.cmd`).
+Precisa do Java 21, do Node 24 e do Docker. O Maven vem junto, pelo wrapper (`mvnw`; no Windows, `mvnw.cmd`).
 
 ```bash
 ./mvnw spring-boot:test-run   # sobe a API com um Postgres descartável (Testcontainers)
-./mvnw verify                 # todos os testes + relatório de cobertura em target/site/jacoco/index.html
+./mvnw verify                 # todos os testes da API + relatório de cobertura em target/site/jacoco/index.html
 ```
+
+A interface fica em `frontend/`. Com a API rodando na porta 8093 (pelo Docker ou pelo comando acima), o Vite repassa `/api` para ela, e tudo fica na mesma origem, sem CORS:
+
+```bash
+cd frontend
+npm ci
+npm run dev    # http://localhost:5173, atualiza a cada mudança
+npm test       # os testes da interface
+```
+
+Na imagem Docker, o build do Vite entra no jar, e o próprio Spring entrega a interface.
 
 ## Testes
 
@@ -185,8 +203,9 @@ Precisa do Java 21 e do Docker. O Maven vem junto, pelo wrapper (`mvnw`; no Wind
 | HTTP | `@WebMvcTest`, MockMvc | campo inválido devolve 400 com o nome de cada campo |
 | Ponta a ponta | Testcontainers + PostgreSQL 19 | o ciclo inteiro de um notebook até a baixa; a folga entre reservas; 10 empréstimos e 10 reservas simultâneos do mesmo item; a etiqueta lida de volta pelo leitor de QR |
 | Segurança | MockMvc e HTTP de verdade, com cookies | cada rota como anônimo, colaborador e gestor; o login sem o token de CSRF; a senha de 100 caracteres que devolve 401, e não 500 |
+| Interface | Vitest, Testing Library, axe-core | quem abre o QR sem login entra e volta para o item; a linha atrasada fica acesa até o "Visto"; o token de CSRF só vai em quem escreve; nenhuma tela com erro de acessibilidade |
 
-São 310 testes, com 99% das linhas e 96% dos ramos cobertos (JaCoCo). O CI roda tudo a cada push.
+A API tem 326 testes, com 99% das linhas e 95% dos ramos cobertos (JaCoCo), e a interface tem 27. O CI roda tudo a cada push.
 
 Os relógios dos testes de unidade são parados (`Clock.fixed`). Um deles marca 23h de 10/03 em São Paulo, que já é 11/03 no servidor (UTC), e confere que um empréstimo que vence no dia 10 ainda não aparece como atrasado.
 
@@ -194,11 +213,11 @@ Os testes de integração usam um Postgres de verdade, não um H2 parecido. Um b
 
 ## Stack
 
-Java 21 · Spring Boot 4.2 (Web MVC, Data JPA, Validation, Security) · PostgreSQL 19 · Flyway · springdoc-openapi · ZXing · JUnit 5 · Testcontainers · JaCoCo · Docker · GitHub Actions
+Java 21 · Spring Boot 4.2 (Web MVC, Data JPA, Validation, Security) · PostgreSQL 19 · Flyway · springdoc-openapi · ZXing · React 19 · TypeScript · Vite · TanStack Query · JUnit 5 · Testcontainers · JaCoCo · Vitest · Testing Library · axe-core · Docker · GitHub Actions
 
 ## Próximas fases
 
-6. Interface em React
+6. Interface em React, segunda parte: reservas, empréstimos, consertos, pessoas e usuários, depreciação e minha conta
 7. Dados de demonstração e acabamento
 
 ## Licença

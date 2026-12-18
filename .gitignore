@@ -31,3 +31,9 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Interface ###
+# O build do Vite (frontend/) vai para cá e entra no jar; não é código-fonte
+src/main/resources/static/
+# O rascunho do design (impeccable): o que vale ficou no PRODUCT.md e no DESIGN.md
+.impeccable/

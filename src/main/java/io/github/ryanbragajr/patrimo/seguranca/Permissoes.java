@@ -4,6 +4,7 @@ import static org.springframework.http.HttpMethod.GET;
 import static org.springframework.http.HttpMethod.POST;
 
 import io.github.ryanbragajr.patrimo.usuario.Papel;
+import io.github.ryanbragajr.patrimo.web.Paginas;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer;
 
@@ -25,9 +26,13 @@ final class Permissoes {
                 // Abertas: a documentação, a saúde que o Docker consulta e a página de erro do Spring
                 .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**", "/actuator/health/**", "/error")
                 .permitAll()
-                // Escolha 1 do Ryan: o colaborador consulta o acervo e a agenda...
-                .requestMatchers(GET, "/api/ativos", "/api/ativos/{id}", "/api/ativos/disponiveis", "/api/ativos/{id}/agenda",
-                        "/api/categorias")
+                // A interface (fase 6): as páginas e os arquivos do build não têm dado nenhum; os dados vêm da API, que
+                // pede login. Quem abre o QR sem login recebe a página, e ela leva para a tela de entrar.
+                .requestMatchers(GET, Paginas.ROTAS).permitAll()
+                .requestMatchers(GET, "/index.html", "/assets/**", "/favicon.svg").permitAll()
+                // Escolha 1 do Ryan: o colaborador consulta o acervo e a agenda (e acha o item pelo código do QR)...
+                .requestMatchers(GET, "/api/ativos", "/api/ativos/{id}", "/api/ativos/codigo/{codigo}",
+                        "/api/ativos/disponiveis", "/api/ativos/{id}/agenda", "/api/categorias")
                 .hasAnyRole(COLABORADOR, GESTOR)
                 // ...cuida do que é seu (/api/eu: quem sou, a senha, as minhas reservas e os meus empréstimos)...
                 .requestMatchers("/api/eu/**").hasAnyRole(COLABORADOR, GESTOR)

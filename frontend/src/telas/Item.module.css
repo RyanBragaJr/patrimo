@@ -1,0 +1,100 @@
+.tela {
+  display: grid;
+  grid-template-columns: 430px minmax(0, 1fr);
+  align-items: start;
+  gap: 2rem;
+}
+
+.principal {
+  display: grid;
+  gap: 1rem;
+}
+
+.detalhes {
+  display: grid;
+  gap: 2rem;
+  max-width: 44rem;
+  padding-top: 0.25rem;
+}
+
+.apagado {
+  color: var(--texto-2);
+}
+
+.numeros {
+  font-variant-numeric: tabular-nums;
+}
+
+.lista li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--divisa);
+}
+
+.valor {
+  margin-bottom: 0.375rem;
+  font: 700 2.5rem/1 var(--fonte-painel);
+  font-variant-numeric: tabular-nums;
+}
+
+.linhaDoTempo li {
+  display: grid;
+  grid-template-columns: 8.5rem 1fr;
+  gap: 1rem;
+  padding: 0.625rem 0;
+  border-top: 1px solid var(--divisa);
+}
+
+.linhaDoTempo time {
+  color: var(--texto-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.formulario,
+.feito {
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem 1.375rem;
+  border: 1px solid var(--divisa);
+  border-radius: 8px;
+  background: var(--painel);
+}
+
+.periodo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+}
+
+.botoes > * {
+  flex: 1 1 10rem;
+}
+
+@media (max-width: 900px) {
+  .tela {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .periodo {
+    grid-template-columns: 1fr;
+  }
+
+  .linhaDoTempo li {
+    grid-template-columns: 1fr;
+    gap: 0.125rem;
+  }
+}

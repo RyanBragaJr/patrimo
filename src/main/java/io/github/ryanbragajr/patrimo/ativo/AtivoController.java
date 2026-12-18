@@ -55,6 +55,11 @@ class AtivoController {
         return servico.buscar(id);
     }
 
+    @GetMapping("/codigo/{codigo}")
+    AtivoResponse buscarPorCodigo(@PathVariable String codigo) {
+        return servico.buscarPorCodigo(codigo);
+    }
+
     @PostMapping
     ResponseEntity<AtivoResponse> criar(@Valid @RequestBody AtivoRequest dados, UriComponentsBuilder uri) {
         AtivoResponse criado = servico.criar(dados);

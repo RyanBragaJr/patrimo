@@ -37,8 +37,9 @@ class Seguranca {
     SecurityFilterChain filtros(HttpSecurity http,
             @Qualifier("handlerExceptionResolver") HandlerExceptionResolver tratador) throws Exception {
         // shortcut: a sessão fica na memória do servidor e guarda o papel da hora do login. Desativar, rebaixar ou trocar a
-        // senha de alguém só vale no próximo login: quem está logado segue até sair ou ficar 30 min parado. Para derrubar
-        // na hora, ou para mais de um servidor, o caminho é o Spring Session com o Postgres.
+        // senha de alguém só vale no próximo login: quem está logado segue até sair ou ficar 30 min parado, e o painel Hoje
+        // aberto (ele busca o dia a cada minuto) nunca fica parado. Para derrubar na hora: um SessionRegistry e expireNow()
+        // nas sessões da pessoa ao desativá-la (fase 7); para mais de um servidor, o Spring Session com o Postgres.
         // Os erros dos filtros vão para o mesmo TratadorDeErros do resto da API: 401 e 403 saem como ProblemDetail
         http.authorizeHttpRequests(Permissoes::aplicar)
                 .formLogin(login -> login
@@ -56,6 +57,11 @@ class Seguranca {
                 // Para a interface em React (fase 6): o token vai num cookie que o JavaScript lê (XSRF-TOKEN) e volta no
                 // cabeçalho X-XSRF-TOKEN. Outro site até consegue fazer o navegador mandar o cookie, mas não consegue lê-lo.
                 .csrf(csrf -> csrf.spa())
+                // A interface só carrega o que é do próprio Patrimo: script, estilo, fonte e imagem (a etiqueta em SVG).
+                // Um script injetado de outro lugar não roda, e nenhum site consegue pôr o Patrimo dentro de um iframe.
+                .headers(cabecalhos -> cabecalhos.contentSecurityPolicy(csp -> csp.policyDirectives(
+                        "default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; "
+                                + "form-action 'self'; frame-ancestors 'none'")))
                 // O spa() só grava o cookie quando alguém lê o token, e uma API JSON nunca lê. Este filtro lê em toda
                 // requisição: quem chega sem o cookie (a primeira visita, ou logo depois do login, que troca o token) recebe um.
                 .addFilterAfter((pedido, resposta, cadeia) -> {

@@ -1,0 +1,66 @@
+.tela {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 1.5rem 1rem;
+}
+
+/* O login também é um cartão de embarque: a marca em cima, a linha picotada, o formulário embaixo */
+.cartao {
+  width: min(100%, 26rem);
+  border: 1px solid var(--divisa);
+  border-radius: 8px;
+  background: var(--painel-alto);
+}
+
+.topo {
+  padding: 1.75rem 1.75rem 1.5rem;
+}
+
+.marca {
+  font: 700 3rem/1 var(--fonte-painel);
+  letter-spacing: 0.02em;
+}
+
+.sub {
+  margin-top: 0.5rem;
+  color: var(--texto-2);
+}
+
+.picote {
+  position: relative;
+  margin: 0 1rem;
+  border-top: 2px dashed var(--aco);
+}
+
+.picote::before,
+.picote::after {
+  content: '';
+  position: absolute;
+  top: -9px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--tinta);
+  box-shadow: inset 0 0 0 1px var(--divisa);
+}
+
+.picote::before {
+  left: calc(-1rem - 9px);
+  clip-path: inset(0 0 0 50%);
+}
+
+.picote::after {
+  right: calc(-1rem - 9px);
+  clip-path: inset(0 50% 0 0);
+}
+
+.formulario {
+  display: grid;
+  gap: 1.125rem;
+  padding: 1.5rem 1.75rem 1.75rem;
+}
+
+.titulo {
+  font: 600 1.25rem/1.3 var(--fonte-texto);
+}

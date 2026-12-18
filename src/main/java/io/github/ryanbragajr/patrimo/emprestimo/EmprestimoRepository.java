@@ -1,5 +1,6 @@
 package io.github.ryanbragajr.patrimo.emprestimo;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -30,6 +31,16 @@ public interface EmprestimoRepository extends JpaRepository<Emprestimo, Long> {
             order by e.devolucaoPrevista
             """)
     List<Emprestimo> atrasados(LocalDate hoje);
+
+    // O painel do dia: o que vence hoje ou já venceu, mais o que saiu ou voltou hoje ([inicio, fim) é o dia em São Paulo)
+    @EntityGraph(attributePaths = {"ativo", "ativo.categoria", "pessoa"})
+    @Query("""
+            select e from Emprestimo e
+            where (e.devolvidoEm is null and e.devolucaoPrevista <= :hoje)
+               or (e.retiradoEm >= :inicio and e.retiradoEm < :fim)
+               or (e.devolvidoEm >= :inicio and e.devolvidoEm < :fim)
+            """)
+    List<Emprestimo> doDia(LocalDate hoje, Instant inicio, Instant fim);
 
     Optional<Emprestimo> findByAtivoIdAndDevolvidoEmIsNull(Long ativoId);
 

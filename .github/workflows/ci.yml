@@ -1,4 +1,4 @@
-# Roda a cada push e pull request: os testes da API (com um Postgres de verdade, via Testcontainers) e o build da imagem Docker
+# Roda a cada push e pull request: os testes da API (com um Postgres de verdade, via Testcontainers), os da interface e o build da imagem Docker
 name: CI
 
 on:
@@ -26,6 +26,29 @@ jobs:
         # Colunas 8 e 9 do jacoco.csv: linhas não cobertas e cobertas. O "run: |" deixa o ": " do texto fora da leitura do YAML.
         run: |
           awk -F, 'NR > 1 { m += $8; c += $9 } END { printf "Cobertura de linhas: %.1f%%\n", 100 * c / (m + c) }' target/site/jacoco/jacoco.csv >> "$GITHUB_STEP_SUMMARY"
+
+  interface:
+    name: Interface
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: Lint
+        run: npx oxlint
+      - name: Tipos
+        run: npm run typecheck
+      - name: Testes
+        run: npm test
+      - name: Build
+        run: npx vite build
 
   docker:
     name: Imagem Docker

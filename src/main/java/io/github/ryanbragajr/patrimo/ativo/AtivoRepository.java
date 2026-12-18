@@ -30,6 +30,12 @@ public interface AtivoRepository extends JpaRepository<Ativo, Long> {
 
     Optional<Ativo> findByPlaca(String placa);
 
+    // O link do QR (/a/PAT-000123): o código vem de uma sequência própria, não é o id
+    @EntityGraph(attributePaths = "categoria")
+    Optional<Ativo> findByCodigo(String codigo);
+
+    long countByStatus(StatusAtivo status);
+
     // O patrimônio numa data: comprado até ela e ainda não baixado nela. A categoria vem no mesmo SELECT.
     @Query("""
             select a from Ativo a join fetch a.categoria

@@ -5,12 +5,17 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
+import static org.hamcrest.Matchers.containsString;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.forwardedUrl;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import io.github.ryanbragajr.patrimo.TestcontainersConfiguration;
 import io.github.ryanbragajr.patrimo.usuario.Conta;
 import io.github.ryanbragajr.patrimo.usuario.Papel;
+import io.github.ryanbragajr.patrimo.web.Paginas;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -46,6 +51,7 @@ class PermissoesTest {
     private static final String MATRIZ = """
             GET    /api/ativos                       | pode
             GET    /api/ativos/{id}                  | pode
+            GET    /api/ativos/codigo/{codigo}       | pode
             GET    /api/ativos/disponiveis           | pode
             GET    /api/ativos/{id}/agenda           | pode
             GET    /api/categorias                   | pode
@@ -64,6 +70,7 @@ class PermissoesTest {
             POST   /api/ativos/{id}/baixa            | 403
             PUT    /api/categorias/{id}/depreciacao  | 403
             GET    /api/relatorios/patrimonio.csv    | 403
+            GET    /api/hoje                         | 403
             GET    /api/emprestimos                  | 403
             GET    /api/emprestimos/atrasados        | 403
             GET    /api/emprestimos/{id}             | 403
@@ -165,6 +172,27 @@ class PermissoesTest {
                         + ".schema.required").value(org.hamcrest.Matchers.contains("email", "senha")));
         mvc.perform(get("/actuator/health")).andExpect(status().isOk());
         assertThat(codigo(get("/swagger-ui.html"))).isLessThan(400);
+    }
+
+    // A interface: toda rota dela entrega o index.html sem login (o HTML não tem dado), com a CSP no cabeçalho
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("paginas")
+    void asPaginasDaInterfaceSaoAbertas(String rota) throws Exception {
+        mvc.perform(get(rota.replaceAll("\\{\\w+}", "PAT-000001")))
+                .andExpect(status().isOk())
+                .andExpect(forwardedUrl("/index.html"))
+                .andExpect(header().string("Content-Security-Policy", containsString("frame-ancestors 'none'")));
+    }
+
+    static List<String> paginas() {
+        return List.of(Paginas.ROTAS);
+    }
+
+    @Test
+    void oIndexEOsArquivosDoBuildSaoAbertos() throws Exception {
+        mvc.perform(get("/index.html")).andExpect(status().isOk()).andExpect(content().string(containsString("raiz")));
+        // Um arquivo que não existe dá 404, não 401: a pasta é aberta, mas não inventa nada
+        mvc.perform(get("/assets/nao-existe.js")).andExpect(status().isNotFound());
     }
 
     @Test

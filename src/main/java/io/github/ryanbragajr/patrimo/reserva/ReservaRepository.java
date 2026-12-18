@@ -34,6 +34,18 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
             """)
     List<Reserva> conflitantes(Long ativoId, Instant inicio, Instant ate);
 
+    // O painel do dia: o que começa ou termina hoje, mais o que foi retirado e devia ter voltado antes de hoje
+    @EntityGraph(attributePaths = {"ativo", "ativo.categoria", "pessoa"})
+    @Query("""
+            select r from Reserva r
+            where r.status <> io.github.ryanbragajr.patrimo.reserva.StatusReserva.CANCELADA
+              and ((r.inicio >= :inicio and r.inicio < :fim)
+                   or (r.fim >= :inicio and r.fim < :fim)
+                   or (r.status = io.github.ryanbragajr.patrimo.reserva.StatusReserva.ATIVA
+                       and r.retiradaEm is not null and r.fim < :inicio))
+            """)
+    List<Reserva> doDia(Instant inicio, Instant fim);
+
     // Reserváveis, não baixados e sem reserva ativa que prenda o intervalo (a folga já vem somada em :ate).
     // join fetch em vez de @EntityGraph: o grafo deste repositório seria montado sobre Reserva, não sobre Ativo.
     @Query("""
