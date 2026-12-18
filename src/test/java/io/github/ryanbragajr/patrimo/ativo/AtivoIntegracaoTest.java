@@ -52,11 +52,13 @@ class AtivoIntegracaoTest {
     }
 
     @Test
-    void listaAsOitoCategoriasDaMigracao() throws Exception {
+    void listaAsCategoriasDasMigracoes() throws Exception { // 8 da V1 e 15 da V6
         mvc.perform(get("/api/categorias"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(8))
-                .andExpect(jsonPath("$[?(@.nome == 'Carro')].exigePlaca").value(true));
+                .andExpect(jsonPath("$.length()").value(23))
+                .andExpect(jsonPath("$[?(@.nome == 'Carro')].exigePlaca").value(true))
+                .andExpect(jsonPath("$[?(@.nome == 'Caminhão')].exigePlaca").value(true))
+                .andExpect(jsonPath("$[?(@.nome == 'Empilhadeira')].exigePlaca").value(false));
     }
 
     @Test

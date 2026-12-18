@@ -8,7 +8,7 @@
 ## O que já funciona
 
 - Cadastro de ativos com **código patrimonial gerado pelo banco** (`PAT-000001`): é o que vai impresso na etiqueta, e nunca muda.
-- Oito categorias, cada uma com vida útil e valor residual editáveis. Carros e motos exigem placa, que entra padronizada (`rio-2a18` vira `RIO2A18`) e não se repete.
+- 23 categorias, da informática à frota pesada, cada uma com vida útil e valor residual editáveis. Carros, motos, caminhões, vans e ônibus exigem placa, que entra padronizada (`rio-2a18` vira `RIO2A18`) e não se repete.
 - Lista com filtros (categoria, status, busca por nome, código ou placa), paginação e ordenação por uma lista fixa de campos.
 - **Empréstimos** com devolução prevista opcional e a lista dos atrasados. O "hoje" é o dia de São Paulo, não o do servidor.
 - **Reservas** de carros e itens compartilhados por horário, **sem reserva dupla**: quem garante é o próprio banco. Tem a lista do que está livre num horário (`GET /api/ativos/disponiveis`) e a agenda de cada item.
@@ -98,9 +98,24 @@ A vida útil inicial de cada categoria vem do Anexo III da [IN RFB nº 1.700/201
 | Eletrodoméstico | 8418 (geladeira) | 10 anos | 10% |
 | Carro | 8703 | 5 anos | 20% |
 | Moto | 8711 | 4 anos | 25% |
+| Desktop, Tablet, Servidor | 8471 | 5 anos | 20% |
+| Equipamento de rede | 8517 | 5 anos | 20% |
+| Monitor, Projetor | 8528, não tem linha | 5 anos, como a TV | 20% |
+| Ar-condicionado | 8415 | 10 anos | 10% |
+| Bebedouro | 8418 | 10 anos | 10% |
+| Caminhão | 8704 | 4 anos | 25% |
+| Van e ônibus (10 lugares ou mais) | 8702 | 4 anos | 25% |
+| Empilhadeira | 8427 | 10 anos | 10% |
+| Ferramenta elétrica | 8508 | 5 anos | 20% |
+| Gerador | 8502 | 10 anos | 10% |
+| Câmera | 8525 | 5 anos | 20% |
+| Áudio e vídeo | 8518, não tem linha | 5 anos, como a TV | 20% |
 
 - A tabela não tem valor residual, então ele começa em 0%. A vida útil e o residual são editáveis por categoria (`PUT /api/categorias/{id}/depreciacao`).
-- Um detalhe achado na conferência: no texto original de 2017, a linha dos telefones (8517) dizia "5 anos, 0%". Uma retificação no DOU de 13/04/2017 corrigiu para 20%.
+- Duas pegadinhas da tabela:
+  - A furadeira elétrica tem 5 anos, e não os 10 da linha 8467: a tabela ainda usa o código antigo dela, 8508 ("ferramentas eletromecânicas de motor elétrico").
+  - A câmera digital fica no 8525, com 5 anos. A linha 9006, com 10 anos, é a da câmera de filme.
+- Outro detalhe achado na conferência: no texto original de 2017, a linha dos telefones (8517) dizia "5 anos, 0%". Uma retificação no DOU de 13/04/2017 corrigiu para 20%.
 - Os 15 casos da função, como a véspera da compra, o último mês e o empate na moto, foram escritos antes dela, em TDD.
 
 ### Etiqueta e relatório

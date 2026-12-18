@@ -81,6 +81,10 @@ class DepreciacaoIntegracaoTest {
                 .andExpect(jsonPath("$[?(@.nome == 'TV')].vidaUtilMeses").value(60))
                 .andExpect(jsonPath("$[?(@.nome == 'Impressora')].vidaUtilMeses").value(120))
                 .andExpect(jsonPath("$[?(@.nome == 'Moto')].vidaUtilMeses").value(48))
+                // As da V6, uma de cada prazo
+                .andExpect(jsonPath("$[?(@.nome == 'Caminhão')].vidaUtilMeses").value(48))
+                .andExpect(jsonPath("$[?(@.nome == 'Ferramenta elétrica')].vidaUtilMeses").value(60))
+                .andExpect(jsonPath("$[?(@.nome == 'Ar-condicionado')].vidaUtilMeses").value(120))
                 .andExpect(jsonPath("$[?(@.nome == 'Carro')].valorResidualPct").value(0.0));
     }
 
