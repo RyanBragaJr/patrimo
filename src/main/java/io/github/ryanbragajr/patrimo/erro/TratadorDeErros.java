@@ -9,6 +9,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.InsufficientAuthenticationException;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.web.csrf.CsrfException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -31,6 +35,31 @@ class TratadorDeErros extends ResponseEntityExceptionHandler {
     @ExceptionHandler(RegraVioladaException.class)
     ProblemDetail regraViolada(RegraVioladaException erro) {
         return ProblemDetail.forStatusAndDetail(HttpStatusCode.valueOf(422), erro.getMessage());
+    }
+
+    // Do filtro de segurança: sem login (pediu uma rota fechada) ou login errado (e-mail desconhecido, senha errada ou conta
+    // inativa: o mesmo texto para os três, para não revelar quem tem login)
+    @ExceptionHandler(AuthenticationException.class)
+    ProblemDetail semLogin(AuthenticationException erro) {
+        String detalhe = erro instanceof InsufficientAuthenticationException
+                ? "Entre no Patrimo para continuar."
+                : "E-mail ou senha incorretos.";
+        return ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, detalhe);
+    }
+
+    // Do filtro de segurança: o papel não permite a rota, ou faltou o token de CSRF
+    @ExceptionHandler(AccessDeniedException.class)
+    ProblemDetail semPermissao(AccessDeniedException erro) {
+        String detalhe = erro instanceof CsrfException
+                ? "Falta o token de CSRF: mande o cookie XSRF-TOKEN de volta no cabeçalho X-XSRF-TOKEN."
+                : "O seu perfil não permite esta ação.";
+        return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, detalhe);
+    }
+
+    // Do serviço: o papel permite a rota, mas o registro é de outra pessoa
+    @ExceptionHandler(ProibidoException.class)
+    ProblemDetail proibido(ProibidoException erro) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, erro.getMessage());
     }
 
     @ExceptionHandler(ConflitoException.class)

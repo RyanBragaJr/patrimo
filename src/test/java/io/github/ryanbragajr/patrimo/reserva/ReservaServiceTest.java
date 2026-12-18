@@ -14,9 +14,12 @@ import io.github.ryanbragajr.patrimo.ativo.Ativo;
 import io.github.ryanbragajr.patrimo.ativo.AtivoDeTeste;
 import io.github.ryanbragajr.patrimo.ativo.AtivoRepository;
 import io.github.ryanbragajr.patrimo.erro.ConflitoException;
+import io.github.ryanbragajr.patrimo.erro.ProibidoException;
 import io.github.ryanbragajr.patrimo.erro.RegraVioladaException;
 import io.github.ryanbragajr.patrimo.pessoa.Pessoa;
 import io.github.ryanbragajr.patrimo.pessoa.PessoaRepository;
+import io.github.ryanbragajr.patrimo.usuario.Conta;
+import io.github.ryanbragajr.patrimo.usuario.Papel;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -44,6 +47,11 @@ class ReservaServiceTest {
     private static final OffsetDateTime AMANHA_9H = OffsetDateTime.parse("2026-12-18T09:00-03:00");
     private static final OffsetDateTime AMANHA_12H = OffsetDateTime.parse("2026-12-18T12:00-03:00");
 
+    // Quem pede: a Ana (pessoa 5) é a dona das reservas destes testes
+    private static final Conta GESTOR = new Conta(1L, "gestor@empresa.com", "x", Papel.GESTOR);
+    private static final Conta ANA = new Conta(5L, "ana@empresa.com", "x", Papel.COLABORADOR);
+    private static final Conta BRUNO = new Conta(6L, "bruno@empresa.com", "x", Papel.COLABORADOR);
+
     @Mock
     ReservaRepository reservas;
 
@@ -61,6 +69,7 @@ class ReservaServiceTest {
     @BeforeEach
     void montar() {
         ana.setNome("Ana Souza");
+        ReflectionTestUtils.setField(ana, "id", 5L);
         carro = AtivoDeTeste.com(7L, DISPONIVEL);
         carro.setReservavel(true);
         servico = new ReservaService(reservas, ativos, pessoas, Clock.fixed(AGORA, ZoneId.of("America/Sao_Paulo")));
@@ -82,7 +91,7 @@ class ReservaServiceTest {
         when(pessoas.findById(5L)).thenReturn(Optional.of(ana));
         when(reservas.save(any())).thenAnswer(chamada -> chamada.getArgument(0));
 
-        ReservaResponse criada = servico.reservar(pedido(7L));
+        ReservaResponse criada = servico.reservar(pedido(7L), GESTOR);
 
         Instant meioDia = AMANHA_12H.toInstant();
         verify(reservas).conflitantes(7L, AMANHA_9H.toInstant(), meioDia.plus(Duration.ofMinutes(30)));
@@ -100,7 +109,7 @@ class ReservaServiceTest {
         Ativo notebook = AtivoDeTeste.com(1L, DISPONIVEL);
         when(ativos.findById(1L)).thenReturn(Optional.of(notebook));
 
-        assertThatThrownBy(() -> servico.reservar(pedido(1L)))
+        assertThatThrownBy(() -> servico.reservar(pedido(1L), GESTOR))
                 .isInstanceOf(RegraVioladaException.class)
                 .hasMessage("O PAT-000001 não é reservável: ele sai por empréstimo.");
     }
@@ -111,7 +120,7 @@ class ReservaServiceTest {
         baixado.setReservavel(true);
         when(ativos.findById(8L)).thenReturn(Optional.of(baixado));
 
-        assertThatThrownBy(() -> servico.reservar(pedido(8L)))
+        assertThatThrownBy(() -> servico.reservar(pedido(8L), GESTOR))
                 .isInstanceOf(ConflitoException.class)
                 .hasMessage("Não dá para reservar: o PAT-000008 está baixado.");
     }
@@ -124,7 +133,7 @@ class ReservaServiceTest {
         when(reservas.conflitantes(any(), any(), any())).thenReturn(List.of(daBia));
 
         // A da Bia termina 08:45, mas prende o carro até 09:15 por causa da folga
-        assertThatThrownBy(() -> servico.reservar(pedido(7L)))
+        assertThatThrownBy(() -> servico.reservar(pedido(7L), GESTOR))
                 .isInstanceOf(ConflitoException.class)
                 .hasMessage("O PAT-000007 já está reservado de 18/12 às 07:00 a 18/12 às 08:45,"
                         + " e cada reserva prende o item por mais 30 min depois do fim.")
@@ -143,7 +152,7 @@ class ReservaServiceTest {
                 ? new DataIntegrityViolationException("reserva_sem_conflito")
                 : new CannotAcquireLockException("deadlock detected"));
 
-        assertThatThrownBy(() -> servico.reservar(pedido(7L)))
+        assertThatThrownBy(() -> servico.reservar(pedido(7L), GESTOR))
                 .isInstanceOf(ConflitoException.class)
                 .hasMessageStartingWith("Esse horário do PAT-000007 acabou de ser reservado por outra pessoa.");
     }
@@ -195,7 +204,7 @@ class ReservaServiceTest {
         cancelada.cancelar(AGORA, null);
         when(reservas.findById(26L)).thenReturn(Optional.of(cancelada));
 
-        assertThatThrownBy(() -> servico.cancelar(26L, null))
+        assertThatThrownBy(() -> servico.cancelar(26L, null, GESTOR))
                 .isInstanceOf(ConflitoException.class)
                 .hasMessage("A reserva 26 já foi cancelada.");
     }
@@ -206,9 +215,48 @@ class ReservaServiceTest {
         retirada.retirar(AGORA.minus(Duration.ofHours(1)));
         when(reservas.findById(22L)).thenReturn(Optional.of(retirada));
 
-        assertThatThrownBy(() -> servico.cancelar(22L, null))
+        assertThatThrownBy(() -> servico.cancelar(22L, null, GESTOR))
                 .isInstanceOf(ConflitoException.class)
                 .hasMessage("A reserva 22 já foi retirada: registre a devolução.");
+    }
+
+    @Test
+    void oColaboradorReservaParaSi() {
+        when(ativos.findById(7L)).thenReturn(Optional.of(carro));
+        when(pessoas.findById(5L)).thenReturn(Optional.of(ana));
+        when(reservas.save(any())).thenAnswer(chamada -> chamada.getArgument(0));
+
+        assertThat(servico.reservar(pedido(7L), ANA).status()).isEqualTo(StatusReserva.ATIVA);
+    }
+
+    @Test
+    void oColaboradorNaoReservaParaOutraPessoa() {
+        assertThatThrownBy(() -> servico.reservar(pedido(7L), BRUNO))
+                .isInstanceOf(ProibidoException.class)
+                .hasMessage("Você só pode reservar para você.");
+        verify(reservas, never()).save(any());
+    }
+
+    @Test
+    void soQuemReservouOuUmGestorCancela() { // escolha 2 do Ryan: 403
+        when(reservas.findById(27L)).thenReturn(Optional.of(reservaDoCarro(27L, AMANHA_9H.toInstant(), AMANHA_12H.toInstant())));
+        when(reservas.findById(28L)).thenReturn(Optional.of(reservaDoCarro(28L, AMANHA_9H.toInstant(), AMANHA_12H.toInstant())));
+
+        assertThatThrownBy(() -> servico.cancelar(27L, null, BRUNO))
+                .isInstanceOf(ProibidoException.class)
+                .hasMessage("Só quem fez a reserva ou um gestor pode cancelar.");
+        assertThat(servico.buscar(27L).status()).isEqualTo(StatusReserva.ATIVA);
+        assertThat(servico.cancelar(27L, null, ANA).status()).isEqualTo(StatusReserva.CANCELADA);
+        assertThat(servico.cancelar(28L, null, GESTOR).status()).isEqualTo(StatusReserva.CANCELADA);
+    }
+
+    @Test
+    void quemNaoEhDonoNaoDescobreSeAReservaJaFoiCancelada() {
+        Reserva cancelada = reservaDoCarro(29L, AMANHA_9H.toInstant(), AMANHA_12H.toInstant());
+        cancelada.cancelar(AGORA, null);
+        when(reservas.findById(29L)).thenReturn(Optional.of(cancelada));
+
+        assertThatThrownBy(() -> servico.cancelar(29L, null, BRUNO)).isInstanceOf(ProibidoException.class);
     }
 
     @Test

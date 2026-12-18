@@ -12,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
+import io.github.ryanbragajr.patrimo.ComoGestor;
 import io.github.ryanbragajr.patrimo.TestcontainersConfiguration;
 import java.sql.SQLException;
 import java.time.OffsetDateTime;
@@ -42,7 +43,7 @@ import org.springframework.test.web.servlet.ResultActions;
  */
 @SpringBootTest
 @AutoConfigureMockMvc
-@Import(TestcontainersConfiguration.class)
+@Import({TestcontainersConfiguration.class, ComoGestor.class})
 class ReservaIntegracaoTest {
 
     private static final ZoneOffset SAO_PAULO = ZoneOffset.ofHours(-3);

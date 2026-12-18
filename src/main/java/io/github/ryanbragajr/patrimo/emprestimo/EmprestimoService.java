@@ -48,6 +48,14 @@ public class EmprestimoService {
         return encontrados.map(emprestimo -> EmprestimoResponse.de(emprestimo, hoje));
     }
 
+    /** Os empréstimos de uma pessoa, dos mais recentes, para GET /api/eu/emprestimos. */
+    public Page<EmprestimoResponse> daPessoa(Long pessoaId, Pageable pagina) {
+        Pageable recentes = PageRequest.of(pagina.getPageNumber(), pagina.getPageSize(),
+                Sort.by(Sort.Direction.DESC, "retiradoEm"));
+        LocalDate hoje = LocalDate.now(relogio);
+        return emprestimos.findByPessoaId(pessoaId, recentes).map(emprestimo -> EmprestimoResponse.de(emprestimo, hoje));
+    }
+
     public List<EmprestimoResponse> atrasados() {
         LocalDate hoje = LocalDate.now(relogio);
         return emprestimos.atrasados(hoje).stream().map(emprestimo -> EmprestimoResponse.de(emprestimo, hoje)).toList();

@@ -21,6 +21,9 @@ public interface EmprestimoRepository extends JpaRepository<Emprestimo, Long> {
     Page<Emprestimo> findByDevolvidoEmIsNull(Pageable pagina);
 
     @EntityGraph(attributePaths = {"ativo", "pessoa"})
+    Page<Emprestimo> findByPessoaId(Long pessoaId, Pageable pagina);
+
+    @EntityGraph(attributePaths = {"ativo", "pessoa"})
     @Query("""
             select e from Emprestimo e
             where e.devolvidoEm is null and e.devolucaoPrevista < :hoje

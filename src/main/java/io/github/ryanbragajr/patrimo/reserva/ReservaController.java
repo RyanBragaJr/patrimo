@@ -1,6 +1,7 @@
 package io.github.ryanbragajr.patrimo.reserva;
 
 import io.github.ryanbragajr.patrimo.ativo.AtivoResponse;
+import io.github.ryanbragajr.patrimo.usuario.Conta;
 import jakarta.validation.Valid;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
@@ -10,6 +11,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.format.annotation.DateTimeFormat.ISO;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -38,8 +40,9 @@ class ReservaController {
     }
 
     @PostMapping("/api/reservas")
-    ResponseEntity<ReservaResponse> reservar(@Valid @RequestBody ReservaRequest dados, UriComponentsBuilder uri) {
-        ReservaResponse criada = servico.reservar(dados);
+    ResponseEntity<ReservaResponse> reservar(@Valid @RequestBody ReservaRequest dados, @AuthenticationPrincipal Conta eu,
+            UriComponentsBuilder uri) {
+        ReservaResponse criada = servico.reservar(dados, eu);
         return ResponseEntity.created(uri.path("/api/reservas/{id}").build(criada.id())).body(criada);
     }
 
@@ -54,8 +57,9 @@ class ReservaController {
     }
 
     @PostMapping("/api/reservas/{id}/cancelamento")
-    ReservaResponse cancelar(@PathVariable Long id, @Valid @RequestBody(required = false) EncerramentoRequest dados) {
-        return servico.cancelar(id, dados == null ? null : dados.observacao());
+    ReservaResponse cancelar(@PathVariable Long id, @Valid @RequestBody(required = false) EncerramentoRequest dados,
+            @AuthenticationPrincipal Conta eu) {
+        return servico.cancelar(id, dados == null ? null : dados.observacao(), eu);
     }
 
     // As duas rotas de /api/ativos ficam aqui porque a resposta depende das reservas, como /historico e /baixa.

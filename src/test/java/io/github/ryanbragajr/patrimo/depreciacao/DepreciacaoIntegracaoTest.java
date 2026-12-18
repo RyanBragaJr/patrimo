@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
+import io.github.ryanbragajr.patrimo.ComoGestor;
 import io.github.ryanbragajr.patrimo.TestcontainersConfiguration;
 import io.github.ryanbragajr.patrimo.etiqueta.LeitorDeQr;
 import java.nio.charset.StandardCharsets;
@@ -34,7 +35,7 @@ import org.springframework.test.web.servlet.ResultActions;
  */
 @SpringBootTest
 @AutoConfigureMockMvc
-@Import(TestcontainersConfiguration.class)
+@Import({TestcontainersConfiguration.class, ComoGestor.class})
 class DepreciacaoIntegracaoTest {
 
     private static final LocalDate HOJE = LocalDate.now(ZoneId.of("America/Sao_Paulo"));

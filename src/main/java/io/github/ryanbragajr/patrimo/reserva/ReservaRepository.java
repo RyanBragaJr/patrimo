@@ -20,6 +20,9 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
     @EntityGraph(attributePaths = {"ativo", "pessoa"})
     Page<Reserva> findByStatus(StatusReserva status, Pageable pagina);
 
+    @EntityGraph(attributePaths = {"ativo", "pessoa"})
+    Page<Reserva> findByPessoaId(Long pessoaId, Pageable pagina);
+
     // A mesma conta da exclusion constraint: [inicio, ate) se sobrepõe a [r.inicio, r.bloqueadoAte) de outra reserva ativa
     @EntityGraph(attributePaths = {"ativo", "pessoa"})
     @Query("""

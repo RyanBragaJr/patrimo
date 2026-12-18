@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import io.github.ryanbragajr.patrimo.ComoGestor;
 import io.github.ryanbragajr.patrimo.ativo.AtivoResumo;
 import io.github.ryanbragajr.patrimo.erro.ConflitoException;
 import io.github.ryanbragajr.patrimo.pessoa.PessoaResponse;
@@ -20,11 +21,13 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 @WebMvcTest(ReservaController.class)
+@Import(ComoGestor.class)
 class ReservaControllerTest {
 
     private static final String PEDIDO = """
@@ -46,7 +49,7 @@ class ReservaControllerTest {
 
     @Test
     void reservarDevolve201ComOEndereco() throws Exception {
-        when(servico.reservar(any())).thenReturn(resposta(30L, "Ana Souza"));
+        when(servico.reservar(any(), any())).thenReturn(resposta(30L, "Ana Souza"));
 
         mvc.perform(post("/api/reservas").contentType(MediaType.APPLICATION_JSON).content(PEDIDO))
                 .andExpect(status().isCreated())
@@ -74,7 +77,7 @@ class ReservaControllerTest {
 
     @Test
     void horarioOcupadoDa409ComAReservaQueOcupa() throws Exception {
-        when(servico.reservar(any())).thenThrow(
+        when(servico.reservar(any(), any())).thenThrow(
                 new ConflitoException("O PAT-000007 já está reservado de 18/12 às 07:00 a 18/12 às 08:45.",
                         resposta(15L, "Bia Lima")));
 

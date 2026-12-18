@@ -36,7 +36,7 @@ import org.springframework.test.web.servlet.ResultActions;
  */
 @SpringBootTest
 @AutoConfigureMockMvc
-@Import(TestcontainersConfiguration.class)
+@Import({TestcontainersConfiguration.class, ComoGestor.class})
 class CicloDoAtivoIntegracaoTest {
 
     @Autowired

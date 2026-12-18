@@ -7,9 +7,11 @@ import io.github.ryanbragajr.patrimo.ativo.AtivoResponse;
 import io.github.ryanbragajr.patrimo.ativo.StatusAtivo;
 import io.github.ryanbragajr.patrimo.erro.ConflitoException;
 import io.github.ryanbragajr.patrimo.erro.NaoEncontradoException;
+import io.github.ryanbragajr.patrimo.erro.ProibidoException;
 import io.github.ryanbragajr.patrimo.erro.RegraVioladaException;
 import io.github.ryanbragajr.patrimo.pessoa.Pessoa;
 import io.github.ryanbragajr.patrimo.pessoa.PessoaRepository;
+import io.github.ryanbragajr.patrimo.usuario.Conta;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -55,12 +57,22 @@ public class ReservaService {
         return encontradas.map(reserva -> ReservaResponse.de(reserva, agora));
     }
 
+    /** As reservas de uma pessoa, das mais recentes, para GET /api/eu/reservas. */
+    public Page<ReservaResponse> daPessoa(Long pessoaId, Pageable pagina) {
+        Pageable recentes = PageRequest.of(pagina.getPageNumber(), pagina.getPageSize(), Sort.by(Sort.Direction.DESC, "inicio"));
+        Instant agora = Instant.now(relogio);
+        return reservas.findByPessoaId(pessoaId, recentes).map(reserva -> ReservaResponse.de(reserva, agora));
+    }
+
     public ReservaResponse buscar(Long id) {
         return ReservaResponse.de(obter(id), Instant.now(relogio));
     }
 
     @Transactional
-    public ReservaResponse reservar(ReservaRequest dados) {
+    public ReservaResponse reservar(ReservaRequest dados, Conta quem) {
+        if (!quem.gestor() && !dados.pessoaId().equals(quem.pessoaId())) {
+            throw new ProibidoException("Você só pode reservar para você.");
+        }
         Ativo ativo = ativos.findById(dados.ativoId())
                 .orElseThrow(() -> new RegraVioladaException("O ativo " + dados.ativoId() + " não existe."));
         if (!ativo.isReservavel()) {
@@ -131,7 +143,12 @@ public class ReservaService {
     }
 
     @Transactional
-    public ReservaResponse cancelar(Long id, String observacao) {
+    public ReservaResponse cancelar(Long id, String observacao, Conta quem) {
+        // Escolha 2 do Ryan: 403, e não 404. A agenda do item já mostra quem reservou, então esconder não protege nada.
+        // O dono é conferido antes do estado: quem não é dono não fica sabendo se a reserva já foi cancelada.
+        if (!quem.gestor() && !obter(id).getPessoa().getId().equals(quem.pessoaId())) {
+            throw new ProibidoException("Só quem fez a reserva ou um gestor pode cancelar.");
+        }
         Reserva reserva = obterAtiva(id);
         if (reserva.retirada()) {
             throw new ConflitoException("A reserva " + id + " já foi retirada: registre a devolução.");

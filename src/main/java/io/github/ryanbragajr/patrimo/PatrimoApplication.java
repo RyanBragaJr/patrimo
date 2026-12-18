@@ -9,8 +9,8 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
 
 @SpringBootApplication
-@OpenAPIDefinition(info = @Info(title = "Patrimo", version = "fase 4",
-		description = "Acervo patrimonial: os bens da empresa, de notebooks a carros, com empréstimos, reservas sem conflito, consertos, histórico, depreciação e etiquetas com QR code."))
+@OpenAPIDefinition(info = @Info(title = "Patrimo", version = "fase 5",
+		description = "Acervo patrimonial: os bens da empresa, de notebooks a carros, com empréstimos, reservas sem conflito, consertos, histórico, depreciação, etiquetas com QR code e login por sessão. Para testar aqui, entre antes em POST /api/login (no Docker, a primeira senha do admin@patrimo.local está no log)."))
 public class PatrimoApplication {
 
 	public static void main(String[] args) {

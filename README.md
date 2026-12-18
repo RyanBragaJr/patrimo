@@ -3,7 +3,7 @@
 **Acervo patrimonial**: o sistema que uma empresa usa para controlar os seus bens, de notebooks, TVs, impressoras e celulares a móveis, eletrodomésticos, carros e motos.
 
 > [!NOTE]
-> Em construção, na **fase 4 de 7**. A API já cadastra ativos e pessoas, empresta, reserva sem conflito, manda para o conserto, dá baixa, mostra a linha do tempo, calcula a depreciação e gera a etiqueta com QR code de cada item. O login e a interface em React chegam nas próximas fases.
+> Em construção, na **fase 5 de 7**. A API já cadastra ativos e pessoas, empresta, reserva sem conflito, manda para o conserto, dá baixa, mostra a linha do tempo, calcula a depreciação, gera a etiqueta com QR code de cada item e tem login com dois papéis, gestor e colaborador. A interface em React chega na próxima fase.
 
 ## O que já funciona
 
@@ -17,6 +17,7 @@
 - **Linha do tempo** de cada item (`GET /api/ativos/{id}/historico`), com empréstimos, retiradas de reserva, consertos e o custo total deles.
 - **Depreciação** linear e mensal de cada item numa data (`GET /api/ativos/{id}/depreciacao?em=2026-12-31`), e o **patrimônio em CSV** (`GET /api/relatorios/patrimonio.csv`), pronto para o Excel.
 - **Etiqueta com QR code** em SVG, para imprimir (`GET /api/ativos/{id}/etiqueta.svg`).
+- **Login e permissões**: o gestor faz tudo; o colaborador consulta o acervo e reserva para si.
 - Erros sempre no mesmo formato, o **ProblemDetail (RFC 9457)**, com mensagens em português:
 
   ```json
@@ -109,6 +110,30 @@ A vida útil inicial de cada categoria vem do Anexo III da [IN RFB nº 1.700/201
 - O CSV abre direto no Excel brasileiro: separador `;`, vírgula decimal e BOM UTF-8, para os acentos saírem certos.
 - Um nome que começa com `=`, `+`, `-` ou `@` sai com um `'` na frente. Sem isso, um item chamado `=HYPERLINK(...)` viraria uma fórmula ao abrir a planilha (injeção de CSV).
 
+### Login e permissões
+
+O login é por sessão, com o Spring Security: `POST /api/login` com os campos `email` e `senha`, num formulário. Deu certo, a resposta é 204 com o cookie da sessão; deu errado, 401 com "E-mail ou senha incorretos.". Uma conta desativada recebe o mesmo erro, no mesmo tempo de resposta, para a API não revelar quem tem login. `POST /api/logout` sai.
+
+| Rota | Anônimo | Colaborador | Gestor |
+|---|---|---|---|
+| Swagger, `/v3/api-docs`, `/actuator/health` | ✔ | ✔ | ✔ |
+| Ver ativos, disponíveis, agenda e categorias | 401 | ✔ | ✔ |
+| `/api/eu`: quem sou, trocar a senha, minhas reservas e meus empréstimos | 401 | ✔ | ✔ |
+| Reservar e cancelar reserva | 401 | só para si e só as suas (403) | ✔ |
+| Todo o resto: cadastros, empréstimos, consertos, baixa, depreciação, CSV, etiqueta, usuários | 401 | 403 | ✔ |
+
+- A matriz fica num arquivo só ([`Permissoes.java`](src/main/java/io/github/ryanbragajr/patrimo/seguranca/Permissoes.java)), e a última regra fecha tudo o que não está nela. Um teste chama cada rota como anônimo, colaborador e gestor. Outro lista as rotas da aplicação: uma rota nova que ninguém pôs na matriz faz o build falhar.
+- **CSRF**, pensando na interface em React: o token vai no cookie `XSRF-TOKEN`, que o JavaScript lê, e volta no cabeçalho `X-XSRF-TOKEN` em todo POST, PUT e DELETE. Até o login exige o token, para outro site não conseguir logar alguém numa conta dele.
+- O cookie da sessão é `HttpOnly` e `SameSite=Lax`. Lax, e não Strict, porque o link do QR abre no celular vindo de fora.
+- **Senhas** seguem a [NIST SP 800-63B-4](https://pages.nist.gov/800-63-4/sp800-63b.html): no mínimo 15 caracteres, sem regra de maiúscula, número ou símbolo, e sem troca periódica. Ficam em bcrypt (`{bcrypt}$2a$...`).
+- O bcrypt só lê os primeiros 72 bytes da senha. Por isso a API recusa uma senha nova com mais de 72 bytes em UTF-8 (cada letra com acento conta 2), em vez de cortar o resto em silêncio.
+- O gestor dá login a uma pessoa (`POST /api/usuarios`) e recebe uma senha temporária, que aparece uma vez só. A pessoa troca em `PUT /api/eu/senha`. Não dá para desativar nem rebaixar o último gestor.
+- **Fica para depois**:
+  - o limite de tentativas de login e a lista de senhas vazadas que a NIST pede (fase 7);
+  - o segundo fator e o "esqueci minha senha" por e-mail;
+  - derrubar a sessão na hora: desativar alguém ou trocar a senha vale a partir do próximo login, e uma sessão aberta continua até sair ou ficar 30 minutos parada;
+  - esconder do colaborador o valor de compra dos itens.
+
 ## Como rodar
 
 Só precisa do Docker:
@@ -119,6 +144,14 @@ docker compose up --build
 
 - API: <http://localhost:8093/api/ativos>
 - Swagger UI: <http://localhost:8093/swagger-ui.html>
+
+Na primeira subida, o Patrimo cria o gestor `admin@patrimo.local` com uma senha sorteada e a escreve uma vez no log:
+
+```bash
+docker compose logs app | grep "Primeiro acesso"
+```
+
+No Swagger, entre em `POST /api/login` ("Try it out", e-mail e senha) e troque a senha em `PUT /api/eu/senha`. O Swagger devolve o token de CSRF sozinho.
 
 ### Para desenvolver
 
@@ -136,8 +169,9 @@ Precisa do Java 21 e do Docker. O Maven vem junto, pelo wrapper (`mvnw`; no Wind
 | Regras, sem banco | JUnit 5, Mockito, AssertJ | as 16 combinações da tabela de status; os limites da política de reserva (3 dias exatos passam, 1 minuto a mais não); a depreciação nos casos de borda |
 | HTTP | `@WebMvcTest`, MockMvc | campo inválido devolve 400 com o nome de cada campo |
 | Ponta a ponta | Testcontainers + PostgreSQL 19 | o ciclo inteiro de um notebook até a baixa; a folga entre reservas; 10 empréstimos e 10 reservas simultâneos do mesmo item; a etiqueta lida de volta pelo leitor de QR |
+| Segurança | MockMvc e HTTP de verdade, com cookies | cada rota como anônimo, colaborador e gestor; o login sem o token de CSRF; a senha de 100 caracteres que devolve 401, e não 500 |
 
-São 159 testes, com 99% das linhas e 95% dos ramos cobertos (JaCoCo). O CI roda tudo a cada push.
+São 310 testes, com 99% das linhas e 96% dos ramos cobertos (JaCoCo). O CI roda tudo a cada push.
 
 Os relógios dos testes de unidade são parados (`Clock.fixed`). Um deles marca 23h de 10/03 em São Paulo, que já é 11/03 no servidor (UTC), e confere que um empréstimo que vence no dia 10 ainda não aparece como atrasado.
 
@@ -145,11 +179,10 @@ Os testes de integração usam um Postgres de verdade, não um H2 parecido. Um b
 
 ## Stack
 
-Java 21 · Spring Boot 4.2 (Web MVC, Data JPA, Validation) · PostgreSQL 19 · Flyway · springdoc-openapi · ZXing · JUnit 5 · Testcontainers · JaCoCo · Docker · GitHub Actions
+Java 21 · Spring Boot 4.2 (Web MVC, Data JPA, Validation, Security) · PostgreSQL 19 · Flyway · springdoc-openapi · ZXing · JUnit 5 · Testcontainers · JaCoCo · Docker · GitHub Actions
 
 ## Próximas fases
 
-5. Login e permissões (Spring Security)
 6. Interface em React
 7. Dados de demonstração e acabamento
 
