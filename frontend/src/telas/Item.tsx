@@ -6,7 +6,8 @@ import Campo from '../componentes/Campo.tsx'
 import FormularioDeItem from '../componentes/FormularioDeItem.tsx'
 import FormularioDeReserva from '../componentes/FormularioDeReserva.tsx'
 import Passe, { type Segmento } from '../componentes/Passe.tsx'
-import { diaComAno, diaEHora, dinheiro, hojeNoCampo, NOME_DO_STATUS } from '../formato.ts'
+import { SinalDoItem } from '../componentes/Sinal.tsx'
+import { diaComAno, diaEHora, dinheiro, hojeNoCampo } from '../formato.ts'
 import { acoesDoItem, type AcaoDoItem } from '../item/acoes.ts'
 import { comQuemEsta } from '../item/comQuemEsta.ts'
 import { DarBaixa, Emprestar, FecharConserto, MandarParaConserto, Receber } from '../item/Formularios.tsx'
@@ -123,7 +124,7 @@ function PaginaDoItem({ ativo: a, erro }: { ativo: Ativo; erro: Error | null }) 
 
   const marcaEModelo = [a.marca, a.modelo].filter(Boolean).join(' ')
   const segmentos: Segmento[] = [
-    { rotulo: 'Situação', valor: NOME_DO_STATUS[a.status] },
+    { rotulo: 'Situação', valor: <SinalDoItem status={a.status} /> },
     ...(emUso && comQuem.data
       ? [
           { rotulo: 'Com', valor: comQuem.data.pessoa.nome },

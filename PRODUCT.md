@@ -60,6 +60,7 @@ Na fase 6, o sucesso é a interface provar que é um produto de verdade. Quem ab
 - O nome é **Patrimo**, com o subtítulo "acervo patrimonial".
 - A voz é português do Brasil, em frases curtas e diretas, como as mensagens da API ("Você só pode reservar para você.").
 - Todo o Patrimo é em modo escuro, pedido do Ryan em 17/12/2026 ("Pode deixa o Patrimo todo em modo escuro por favor"). A única área clara é a etiqueta, para a câmera e o leitor conseguirem ler.
+- Um pouco de cor, com padrão e sem arco-íris, pedido do Ryan em 18/12/2026: azul para o que está ativo, verde para livre, amarelo para atraso e vermelho para erro. O resto é cinza.
 
 ## Evidence on Hand
 

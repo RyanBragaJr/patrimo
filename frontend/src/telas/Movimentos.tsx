@@ -1,10 +1,11 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { api, type Emprestimo, type Manutencao, type Pagina, type Pessoa, type Reserva } from '../api.ts'
 import Aviso from '../componentes/Aviso.tsx'
 import DoisToques from '../componentes/DoisToques.tsx'
 import FormularioDeReserva from '../componentes/FormularioDeReserva.tsx'
+import Sinal from '../componentes/Sinal.tsx'
 import Tabela from '../componentes/Tabela.tsx'
 import { useFiltros } from '../filtros.ts'
 import { dia, diaEHora, dinheiro } from '../formato.ts'
@@ -91,7 +92,7 @@ function Reservas() {
                 {diaEHora(reserva.inicio)}
                 <small>até {diaEHora(reserva.fim)}</small>
               </td>
-              <td className={reserva.atrasada ? css.atrasado : undefined}>{situacaoDaReserva(reserva, agora)}</td>
+              <td>{situacaoDaReserva(reserva, agora)}</td>
               <td>
                 <div className={css.acoes}>
                   {reserva.status === 'ATIVA' && reserva.retiradaEm && (
@@ -131,11 +132,11 @@ function Reservas() {
   )
 }
 
-function situacaoDaReserva(reserva: Reserva, agora: Date): string {
-  if (reserva.status === 'CANCELADA') return 'Cancelada'
-  if (reserva.status === 'CONCLUIDA') return 'Devolvida'
-  if (reserva.retiradaEm) return reserva.atrasada ? 'Atrasada' : 'Retirada'
-  return new Date(reserva.fim) <= agora ? 'Não foi retirada' : 'Marcada'
+function situacaoDaReserva(reserva: Reserva, agora: Date): ReactNode {
+  if (reserva.status === 'CANCELADA') return <Sinal tom="fim">Cancelada</Sinal>
+  if (reserva.status === 'CONCLUIDA') return <Sinal tom="fim">Devolvida</Sinal>
+  if (reserva.retiradaEm) return reserva.atrasada ? <Sinal tom="atraso">Atrasada</Sinal> : <Sinal tom="uso">Retirada</Sinal>
+  return new Date(reserva.fim) <= agora ? <Sinal tom="fim">Não foi retirada</Sinal> : <Sinal tom="marcado">Marcada</Sinal>
 }
 
 function Emprestimos() {
@@ -177,8 +178,14 @@ function Emprestimos() {
               <CelulaDaPessoa pessoa={emprestimo.pessoa} />
               <td>{diaEHora(emprestimo.retiradoEm)}</td>
               <td>{emprestimo.devolucaoPrevista ? dia(emprestimo.devolucaoPrevista) : 'Sem data'}</td>
-              <td className={emprestimo.atrasado ? css.atrasado : undefined}>
-                {emprestimo.devolvidoEm ? `Voltou em ${diaEHora(emprestimo.devolvidoEm)}` : emprestimo.atrasado ? 'Atrasado' : 'Em uso'}
+              <td>
+                {emprestimo.devolvidoEm ? (
+                  <Sinal tom="fim">Voltou em {diaEHora(emprestimo.devolvidoEm)}</Sinal>
+                ) : emprestimo.atrasado ? (
+                  <Sinal tom="atraso">Atrasado</Sinal>
+                ) : (
+                  <Sinal tom="uso">Em uso</Sinal>
+                )}
               </td>
               <td>
                 {!emprestimo.devolvidoEm && (
@@ -230,7 +237,7 @@ function Consertos() {
             <td>
               {conserto.fechadaEm ? (
                 <>
-                  {conserto.resultado === 'CONSERTADO' ? 'Consertado' : 'Sem conserto'}
+                  <Sinal tom="fim">{conserto.resultado === 'CONSERTADO' ? 'Consertado' : 'Sem conserto'}</Sinal>
                   <small>{diaEHora(conserto.fechadaEm)}</small>
                 </>
               ) : (

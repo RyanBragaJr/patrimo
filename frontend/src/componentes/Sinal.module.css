@@ -1,0 +1,38 @@
+/* Cheia: está acontecendo. Anel: ainda não começou (azul) ou já acabou (cinza). Metade: no conserto */
+.sinal::before {
+  content: '';
+  display: inline-block;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin-right: 0.5rem;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.livre::before {
+  color: var(--livre);
+}
+
+.uso::before,
+.marcado::before {
+  color: var(--azul);
+}
+
+.conserto::before {
+  background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+}
+
+.marcado::before,
+.fim::before {
+  background: none;
+}
+
+.fim {
+  color: var(--texto-2);
+}
+
+.atraso {
+  color: var(--alerta);
+  font-weight: 600;
+}

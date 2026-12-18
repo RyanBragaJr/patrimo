@@ -25,12 +25,3 @@
   color: var(--texto-2);
   font-variant-numeric: tabular-nums;
 }
-
-.situacao {
-  color: var(--texto-2);
-}
-
-.atrasada {
-  color: var(--alerta);
-  font-weight: 600;
-}

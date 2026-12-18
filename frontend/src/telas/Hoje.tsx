@@ -3,6 +3,7 @@ import { useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { api, type DiaDeHoje, type Movimento } from '../api.ts'
 import Passe, { type Segmento } from '../componentes/Passe.tsx'
+import Sinal, { type Tom } from '../componentes/Sinal.tsx'
 import { dia, diaEHora, diaPorExtenso, hora } from '../formato.ts'
 import { situacao, type Situacao } from '../hoje/situacao.ts'
 import { useAgora } from '../hoje/useAgora.ts'
@@ -123,7 +124,7 @@ export default function Hoje() {
                       </td>
                       <td>
                         <div className={css.situacao}>
-                          <span className={classeDaSituacao(linha, acesa(linha))}>{textoDaSituacao(linha)}</span>
+                          <Sinal tom={TOM[linha.s.tipo]}>{textoDaSituacao(linha)}</Sinal>
                           {acesa(linha) && (
                             <button
                               type="button"
@@ -196,12 +197,7 @@ function textoDaSituacao({ m, s }: Linha): string {
   }
 }
 
-function classeDaSituacao({ s }: Linha, acesa: boolean): string | undefined {
-  if (s.tipo === 'concluida') return css.feito
-  if (s.tipo === 'agora') return css.agora
-  if (s.tipo === 'atrasada') return acesa ? css.atraso : css.atrasoVisto
-  return undefined
-}
+const TOM: Record<Situacao['tipo'], Tom> = { 'no-horario': 'marcado', agora: 'livre', atrasada: 'atraso', concluida: 'fim' }
 
 type Acao = { nome: string; caminho: string; feito: string }
 
@@ -245,7 +241,7 @@ function CartaoDaLinha({
     { rotulo: 'Setor', valor: m.pessoa.setor ?? 'Não informado' },
     { rotulo: 'Movimento', valor: `${m.tipo === 'SAIDA' ? 'Saída' : 'Devolução'} de ${m.origem === 'RESERVA' ? 'reserva' : 'empréstimo'}` },
     { rotulo: m.previsto ? 'Horário' : 'Prazo', valor: quando(m, diaDeHoje) },
-    { rotulo: 'Situação', valor: textoDaSituacao(linha), alerta: s.tipo === 'atrasada' },
+    { rotulo: 'Situação', valor: <Sinal tom={TOM[s.tipo]}>{textoDaSituacao(linha)}</Sinal> },
   ]
 
   return (

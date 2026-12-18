@@ -26,6 +26,7 @@
 .marca {
   font: 700 1.375rem/1 var(--fonte-painel);
   letter-spacing: 0.02em;
+  color: var(--texto);
   text-decoration: none;
 }
 
@@ -60,7 +61,7 @@
 }
 
 .nav a[aria-current='page'] {
-  border-bottom-color: var(--texto);
+  border-bottom-color: var(--azul);
   color: var(--texto);
   font-weight: 600;
 }
@@ -100,6 +101,7 @@
   position: relative;
   max-width: 12rem;
   overflow: hidden;
+  color: var(--texto);
   line-height: 44px;
   text-overflow: ellipsis;
   white-space: nowrap;

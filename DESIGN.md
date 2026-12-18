@@ -6,11 +6,15 @@ colors:
   painel: "#151a1f"
   painel-alto: "#1c2127"
   divisa: "#2a3139"
-  selecao: "#3a4552"
   texto: "#e8e9eb"
   texto-2: "#a3aab2"
   rotulo: "#8c939b"
   aco: "#6b7178"
+  azul: "#6cb6ff"
+  azul-claro: "#93caff"
+  faixa: "#164a7d"
+  faixa-texto: "#bcd9f5"
+  livre: "#4ade94"
   alerta: "#ffd400"
   erro: "#ff7a70"
   branco: "#ffffff"
@@ -93,13 +97,13 @@ components:
   botao-hover:
     backgroundColor: "{colors.painel-alto}"
   botao-principal:
-    backgroundColor: "{colors.texto}"
+    backgroundColor: "{colors.azul}"
     textColor: "{colors.tinta}"
     rounded: "{rounded.raio}"
     padding: "0 1rem"
     height: "44px"
   botao-principal-hover:
-    backgroundColor: "{colors.branco}"
+    backgroundColor: "{colors.azul-claro}"
   campo:
     backgroundColor: "{colors.tinta}"
     textColor: "{colors.texto}"
@@ -110,6 +114,10 @@ components:
     backgroundColor: "{colors.painel-alto}"
     textColor: "{colors.texto}"
     rounded: "{rounded.cartao}"
+  passe-topo:
+    backgroundColor: "{colors.faixa}"
+    textColor: "{colors.texto}"
+    padding: "1.125rem 1.375rem 1rem"
   passe-etiqueta:
     backgroundColor: "{colors.branco}"
     rounded: "{rounded.raio}"
@@ -143,22 +151,29 @@ components:
 
 O dia da empresa é um painel de partidas: as saídas e devoluções de empréstimos e reservas em ordem de horário, e a linha atrasada fica acesa até alguém ver. O item é um cartão de embarque: segmentos com rótulo, uma linha picotada e, no canhoto, a etiqueta com o código de barras, o QR e as ações. O Patrimo recusa o modelo de painel administrativo com cartões de KPI e gráficos de enfeite: o que o back-end garante (o atraso, a reserva sem conflito, o valor de hoje, o QR) é o que aparece na tela.
 
-Todo o Patrimo é escuro, a pedido do Ryan (17/12/2026). A tinta é o chão, os painéis sobem em dois degraus de ardósia, e o texto claro carrega a hierarquia. Há só duas exceções à escuridão: o amarelo de alerta, guardado para o que mudou ou atrasou (hoje, só o atraso), e o quadro branco da etiqueta, para a câmera e o leitor conseguirem ler. A família tipográfica é a de um painel de aeroporto sem o jargão: numerais condensados e tabulares, rótulos curtos em caixa alta, códigos e placas em mono.
+Todo o Patrimo é escuro, a pedido do Ryan (17/12/2026). A tinta é o chão, os painéis sobem em dois degraus de ardósia, e o texto claro carrega a hierarquia. A cor entra em dose pequena e com papel fixo (pedido do Ryan em 18/12/2026: mais cor, com padrão e sem virar arco-íris): azul para o que está ativo, verde para o que está livre, amarelo só para o que mudou ou atrasou (hoje, só o atraso) e vermelho para erro. A única área clara é o quadro branco da etiqueta, para a câmera e o leitor conseguirem ler. A família tipográfica é a de um painel de aeroporto sem o jargão: numerais condensados e tabulares, rótulos curtos em caixa alta, códigos e placas em mono.
 
 A fonte de verdade é `frontend/src/tokens.css` (paleta, fontes, raio, movimento e as classes globais `.botao`, `.campo`, `.rotulo`, `.codigo`, `.erro`, `.aviso`, `.oculto`, `.titulo-pagina`, `.titulo-secao`). Os componentes de tela usam CSS Modules ao lado de cada `.tsx`.
 
 **Key Characteristics:**
 - Escuro em toda parte; só a etiqueta é clara.
-- Um amarelo só, e só para mudança e atraso, sempre com texto em tinta.
+- Quatro cores, cada uma com um papel só; o resto é cinza.
+- Um amarelo só, e só para mudança e atraso, com texto em tinta quando é fundo.
+- Toda situação tem uma luz ao lado do texto, igual em todas as telas.
 - Hierarquia por tipo e degrau de painel, sem sombra decorativa.
 - Tabelas e listas em ordem de tempo, números tabulares.
 - Ações dentro do contexto (no canhoto do passe, na linha), sem janelas modais.
 
 ## Colors
 
-Uma escala de tinta e ardósia com texto claro, um amarelo de painel e um vermelho suave só para erro. Contrastes calculados (WCAG 2.x) contra tinta / painel / painel-alto.
+Uma escala de tinta e ardósia com texto claro, um azul de destaque, um verde, um amarelo de painel e um vermelho suave só para erro. Contrastes calculados (WCAG 2.x) contra tinta / painel / painel-alto.
 
 ### Primary
+- **Azul** (#6cb6ff): o que está ativo. O fundo do botão principal (texto em tinta, 9,05:1; hover em **azul claro**, #93caff, 11,24:1), o sublinhado da tela e da aba abertas, os links, o cursor do campo, a caixa marcada e a luz do que está em uso ou marcado (9,05 / 8,15 / 7,54).
+- **Faixa** (#164a7d): o mesmo azul, fundo, no topo do passe e do cartão do login, como a faixa colorida de um cartão de embarque. Texto em cima: texto (7,48:1) no código e na marca, **faixa texto** (#bcd9f5, 6,23:1) no nome e no subtítulo. Também é o fundo do `::selection`.
+
+### Secondary
+- **Verde livre** (#4ade94): só a luz do item disponível e da linha que está na hora ("Agora") (11,27 / 10,14 / 9,39).
 - **Amarelo de alerta** (#ffd400): a linha atrasada ainda não vista no painel do dia (fundo inteiro da linha), o segmento "Situação" do passe quando atrasado, e o texto "Atrasado há…" ou "Atrasada" depois de visto. Como fundo, sempre com texto em tinta (13,59:1). Como texto sobre o escuro: 13,59 / 12,23 / 11,32.
 
 ### Neutral
@@ -166,15 +181,18 @@ Uma escala de tinta e ardósia com texto claro, um amarelo de painel e um vermel
 - **Painel** (#151a1f): o painel do dia, os formulários abertos em linha, o fundo da busca do topo.
 - **Painel alto** (#1c2127): o passe, o cartão do login, a linha selecionada da tabela e o hover do botão.
 - **Divisa** (#2a3139): a linha entre itens, as bordas dos painéis e do passe (1,48 / 1,33 / 1,23; é decoração, não precisa de 3:1).
-- **Seleção** (#3a4552): só o `::selection`, com texto claro em cima (8,03:1).
-- **Texto** (#e8e9eb): o texto principal (16,02 / 14,41 / 13,34), o anel de foco, o sublinhado da aba ativa e o fundo do botão principal.
+- **Texto** (#e8e9eb): o texto principal (16,02 / 14,41 / 13,34) e o anel de foco.
 - **Texto 2** (#a3aab2): o texto secundário, a data, os links da navegação inativos, os avisos (8,29 / 7,46 / 6,90).
 - **Rótulo** (#8c939b): rótulos em caixa alta, cabeçalhos de tabela, o texto menor nas células, o placeholder, as contagens das abas (6,27 / 5,64 / 5,22).
 - **Aço** (#6b7178): só borda de campo e de botão, e o tracejado do picote (3,95 / 3,55 / 3,29). Como texto não passa de 4,5:1: nunca usar para texto.
 - **Erro** (#ff7a70): a mensagem de erro da API e a borda do campo inválido (7,66 / 6,89 / 6,38).
-- **Branco** (#ffffff): o fundo da etiqueta e o hover do botão principal (texto em tinta, 19,46:1). Mais nada.
+- **Branco** (#ffffff): o fundo da etiqueta. Mais nada.
 
 ### Named Rules
+**Regra de Um Papel por Cor.** Azul é ativo, verde é livre, amarelo é atraso, vermelho é erro. Uma informação nova usa uma dessas, no mesmo papel, ou fica em cinza; não se soma uma quinta cor. Categoria, setor, papel da pessoa e tipo de movimento são texto, sem cor.
+
+**Regra da Luz.** A situação aparece sempre como texto com uma luz de 10px ao lado (`Sinal`). A forma repete o que a cor diz, para quem não distingue as cores: cheia, está acontecendo; anel, ainda não começou (azul) ou já acabou (cinza); metade, no conserto.
+
 **Regra do Amarelo Único.** O amarelo de alerta só marca o que mudou ou atrasou. A cor nunca informa sozinha: o texto ao lado diz "Atrasado há…" ou "Atrasada".
 
 **Regra da Etiqueta Clara.** Nenhum painel, cartão ou seção é claro; só a etiqueta. O preenchimento claro do botão principal é de controle, não de área.
@@ -235,7 +253,7 @@ Plano, por degraus de cor: tinta, painel, painel alto. A profundidade vem do deg
 - **Raio** (4px, `--raio`): botões, campos, busca, o botão Visto, o link "Pular para o conteúdo" e a etiqueta.
 - **Painel** (6px): o painel do dia.
 - **Cartão** (8px): o passe, o cartão do login e os formulários abertos em linha.
-- **Bordas:** 1px divisa entre itens e em volta dos painéis; 1px aço em controles; 2px texto embaixo da aba ou do link ativo; 2px tracejado aço no picote.
+- **Bordas:** 1px divisa entre itens e em volta dos painéis; 1px aço em controles; 2px azul embaixo da aba ou do link ativo; 2px tracejado aço no picote.
 - **O picote:** uma linha `2px dashed` aço, recuada 1rem dos lados, com dois recortes de 16px em tinta que cobrem a borda do cartão; só a metade de dentro de cada recorte mostra o contorno (`clip-path: inset`). É a forma que diz "passe" e separa o corpo do canhoto.
 
 ## Components
@@ -243,7 +261,7 @@ Plano, por degraus de cor: tinta, painel, painel alto. A profundidade vem do deg
 ### Botões
 Retos e baixos, como teclas de balcão.
 - **`.botao`:** fundo transparente, borda 1px aço, texto claro em 600, raio 4px, `min-height` 44px, `padding` 0 1rem. Hover: fundo painel alto e borda texto 2, com transição de 160ms. Serve para ações secundárias e para links com cara de botão (`<a className="botao">`, `<Link className="botao">`).
-- **`.botao .botao-principal`:** fundo e borda em texto, texto em tinta (16,02:1). Hover: branco. Uma por contexto: a ação que a tela existe para fazer ("Registrar devolução", "Reservar para mim", "Confirmar reserva", "Entrar", "Cadastrar item").
+- **`.botao .botao-principal`:** fundo e borda em azul, texto em tinta (9,05:1). Hover: azul claro. Uma por contexto: a ação que a tela existe para fazer ("Registrar devolução", "Reservar para mim", "Confirmar reserva", "Entrar", "Cadastrar item").
 - **Pendente:** `aria-disabled="true"` com opacidade 0.55 e `cursor: not-allowed`; o texto muda para o gerúndio ("Registrando…", "Reservando…", "Cancelando…"). O `onClick` ou o `onSubmit` checa `isPending` e não repete o pedido.
 - **Visto:** botão pequeno (32px) em tinta com texto claro, dentro da linha acesa. Leva texto oculto com o código ("Visto: atraso do PAT-000123").
 
@@ -255,8 +273,8 @@ Rótulo visível em cima, controle embaixo, erro da API logo abaixo.
 
 ### Passe (`componentes/Passe.tsx`)
 O componente-assinatura: o cartão de embarque do item. Use para um item por vez: a página do item e o lado do Hoje, onde ocupa a coluna de 430px. Para vários itens, use tabela ou lista. O login repete a forma com CSS próprio (`Entrar.module.css`), sem usar o componente.
-- **Topo:** código grande em mono e o nome em Barlow 600; o título é `h2` por padrão e `h1` quando o passe é a página (`titulo="h1"`).
-- **Segmentos:** `dl` em duas colunas; cada segmento é `{ rotulo, valor, alerta? }`, com o rótulo em `.rotulo` e o valor em 500. `alerta: true` pinta o valor de amarelo (só para atraso). Placa e número de série entram como `<span className="codigo">`. Campo vazio diz "Não informado".
+- **Topo:** a faixa azul, com o código grande em mono e o nome em Barlow 600; o título é `h2` por padrão e `h1` quando o passe é a página (`titulo="h1"`).
+- **Segmentos:** `dl` em duas colunas; cada segmento é `{ rotulo, valor, alerta? }`, com o rótulo em `.rotulo` e o valor em 500. A situação entra como `<SinalDoItem>` ou `<Sinal>`; `alerta: true` pinta de amarelo outro valor atrasado (a data em "Volta"). Placa e número de série entram como `<span className="codigo">`. Campo vazio diz "Não informado".
 - **Picote:** aparece só quando há canhoto (etiqueta ou ações), `aria-hidden`.
 - **Etiqueta:** `etiquetaDe={id}` mostra o SVG de `/api/ativos/{id}/etiqueta.svg` em 18rem sobre branco, com `alt` que diz o código, e o link "Imprimir a etiqueta". As barras vão em cima, de ponta a ponta; embaixo, o QR e o código em letra grande. Só para o gestor.
 - **Canhoto (`children`):** as ações, em `flex` com `flex: 1 1 11rem` (lado a lado no desktop, empilhadas no celular, ao alcance do polegar). Pode receber um formulário aberto em linha no lugar dos botões, sem moldura: ele já está dentro de um cartão.
@@ -265,20 +283,21 @@ O componente-assinatura: o cartão de embarque do item. Use para um item por vez
 ### Painel do dia (Hoje)
 A tabela de partidas: hora, código, item, com, movimento, situação, em ordem de tempo.
 - Cabeçalho com o título, a data por extenso, o atalho "N itens no conserto" e o relógio em numeral.
-- Abas de filtro (Todos, Saídas, Devoluções, Atrasados) são `button` com `aria-pressed` num `role="group"`, com a contagem em rótulo. A ativa tem sublinhado de 2px em texto e peso 600.
+- Abas de filtro (Todos, Saídas, Devoluções, Atrasados) são `button` com `aria-pressed` num `role="group"`, com a contagem em rótulo. A ativa tem sublinhado de 2px em azul e peso 600.
 - O nome do item na linha é um `button` que escolhe o item para o passe (`aria-current` na linha escolhida). A linha escolhida sobe para painel alto.
-- **Linha acesa:** atraso ainda não visto, fundo amarelo inteiro com texto em tinta, foco em tinta. Ganha o botão Visto. Depois de visto, a linha apaga e o texto da situação fica em amarelo.
+- **Linha acesa:** atraso ainda não visto, fundo amarelo inteiro com texto e luz em tinta, foco em tinta. Ganha o botão Visto. Depois de visto, a linha apaga e o texto da situação fica em amarelo.
 - Sem escolha, o passe mostra a primeira linha acesa (ou a primeira linha). Com escolha, o passe não troca de item embaixo de quem está agindo.
 
 ### Navegação (Moldura)
 Barra do topo em tinta com a marca, a navegação principal, a busca rápida e a conta: o nome, que leva a Minha conta, e "Sair". A busca vai para `/acervo?busca=`, mas um código inteiro (`PAT-000123`, digitado ou vindo do leitor) abre o item direto e limpa o campo para a próxima leitura.
-- Links da navegação: texto 2, hover texto, ativo (`aria-current="page"`) com sublinhado de 2px em texto e peso 600.
+- Links da navegação: texto 2, hover texto, ativo (`aria-current="page"`) com sublinhado de 2px em azul e peso 600. A marca e o nome da conta ficam em texto.
 - O menu mostra só o que o papel pode: o gestor vê Hoje, Acervo, Movimentos, Pessoas e Valores; o colaborador, Acervo e Minhas reservas. As rotas do gestor ficam dentro de `SoGestor`. Um sexto link não cabe em 375px: antes de somar, junte telas.
 - "Pular para o conteúdo" fica fora da tela até receber foco.
 
 ### Peças das telas de lista (`componentes/`)
 Uma tela nova começa por elas:
 - **`Tabela`:** recebe a consulta e desenha a linha de cada item; cuida do carregando, do erro, do vazio, das páginas na URL e da atualização que falhou.
+- **`Sinal`:** a situação com a luz ao lado; `SinalDoItem` já traduz a situação do item. Tons: `livre`, `marcado`, `uso`, `conserto`, `fim` e `atraso`.
 - **`Busca`:** o formulário dos filtros, guardados na URL.
 - **`Formulario`:** o formulário em linha, com envio único, foco no campo recusado e a recusa da API logo acima dos botões. "Cancelar" não responde enquanto o pedido está a caminho.
 - **`DoisToques`:** a ação sem volta fácil. **`Aviso`** e `useRegistro`: a ação de um toque na linha e a frase do que aconteceu, acima da lista.
@@ -319,6 +338,8 @@ Fora isso, só retorno de hover: cor e borda em 160ms (`--rapido`) com `cubic-be
 
 ### Do:
 - Manter tudo escuro: tinta (#0b0d10) no chão, painel (#151a1f) e painel alto (#1c2127) nos degraus, `color-scheme: dark`.
+- Usar o azul (#6cb6ff) no que está ativo: a tela aberta, o link, o botão principal, o item em uso.
+- Mostrar toda situação com `Sinal`, a mesma luz em todas as telas.
 - Guardar o amarelo (#ffd400) para mudança e atraso, sempre com texto em tinta quando for fundo.
 - Deixar a etiqueta como a única área clara (fundo #ffffff).
 - Usar Barlow Condensed para números e títulos, Barlow para texto e Red Hat Mono para código patrimonial, placa e número de série.
@@ -332,6 +353,7 @@ Fora isso, só retorno de hover: cor e borda em 160ms (`--rapido`) com `cubic-be
 - **Não** usar cartões de KPI nem gráficos de enfeite no lugar do painel do dia.
 - **Não** usar split-flap, jargão de voo ("portão", "embarque imediato") ou animação de letreiro: o painel de embarque é a forma, não o tema.
 - **Não** usar o amarelo para destaque, marca ou botão; ele não é cor de ação.
+- **Não** somar uma quinta cor, nem colorir categoria, setor ou tipo de movimento: com tudo colorido, o atraso deixa de saltar.
 - **Não** usar aço (#6b7178) como cor de texto.
 - **Não** abrir modal, nem usar `disabled` em botão de envio.
 - **Não** usar sombra projetada ou mais uma área clara.

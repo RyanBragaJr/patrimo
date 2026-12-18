@@ -1,6 +1,7 @@
 /*
  * O Painel de embarque, todo em modo escuro (PRODUCT.md, pedido do Ryan em 17/12/2026).
- * Contraste conferido contra o fundo e os dois painéis; o amarelo é só para o que mudou ou atrasou.
+ * Contraste conferido contra o fundo e os dois painéis. Cada cor tem um papel só: azul é o que está ativo (a tela aberta,
+ * a ação, o item em uso), verde é livre, amarelo é atraso e vermelho é erro. O resto é cinza.
  */
 :root {
   color-scheme: dark;
@@ -12,6 +13,10 @@
   --texto-2: #a3aab2; /* 6,9 a 8,3 */
   --rotulo: #8c939b; /* 5,2 a 6,3 */
   --aco: #6b7178; /* só borda de campo (3:1); como texto não passa */
+  --azul: #6cb6ff; /* 7,5 a 9,1; como fundo, com texto --tinta (9,1) */
+  --faixa: #164a7d; /* o topo do cartão do item: com --texto (7,5) ou --faixa-texto (6,2) */
+  --faixa-texto: #bcd9f5;
+  --livre: #4ade94; /* 9,4 a 11,3 */
   --alerta: #ffd400; /* sempre com texto --tinta (13,6) */
   --erro: #ff7a70; /* 6,4 a 7,7 */
 
@@ -36,7 +41,8 @@ body {
   color: var(--texto);
   font: 400 1rem/1.5 var(--fonte-texto);
   -webkit-font-smoothing: antialiased;
-  caret-color: var(--texto);
+  accent-color: var(--azul);
+  caret-color: var(--azul);
   scrollbar-color: var(--aco) var(--tinta);
 }
 
@@ -67,7 +73,7 @@ textarea {
 }
 
 a {
-  color: var(--texto);
+  color: var(--azul);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
 }
@@ -78,7 +84,7 @@ img {
 }
 
 ::selection {
-  background: #3a4552;
+  background: var(--faixa);
   color: var(--texto);
 }
 
@@ -142,14 +148,14 @@ img {
 }
 
 .botao-principal {
-  background: var(--texto);
-  border-color: var(--texto);
+  background: var(--azul);
+  border-color: var(--azul);
   color: var(--tinta);
 }
 
 .botao-principal:hover {
-  background: #fff;
-  border-color: #fff;
+  background: #93caff;
+  border-color: #93caff;
 }
 
 .campo {

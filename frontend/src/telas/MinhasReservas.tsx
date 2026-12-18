@@ -1,19 +1,21 @@
 import { useQuery } from '@tanstack/react-query'
+import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { api, type Pagina, type Reserva } from '../api.ts'
 import Aviso from '../componentes/Aviso.tsx'
 import Desatualizada from '../componentes/Desatualizada.tsx'
 import DoisToques from '../componentes/DoisToques.tsx'
+import Sinal from '../componentes/Sinal.tsx'
 import { diaEHora } from '../formato.ts'
 import { useTitulo } from '../titulo.ts'
 import { useRegistro } from '../useRegistro.ts'
 import css from './MinhasReservas.module.css'
 
-function situacaoDaReserva(reserva: Reserva): string {
-  if (reserva.status === 'CANCELADA') return 'Cancelada'
-  if (reserva.status === 'CONCLUIDA') return 'Devolvida'
-  if (reserva.atrasada) return 'Atrasada'
-  return reserva.retiradaEm ? 'Com você' : 'Marcada'
+function situacaoDaReserva(reserva: Reserva): ReactNode {
+  if (reserva.status === 'CANCELADA') return <Sinal tom="fim">Cancelada</Sinal>
+  if (reserva.status === 'CONCLUIDA') return <Sinal tom="fim">Devolvida</Sinal>
+  if (reserva.atrasada) return <Sinal tom="atraso">Atrasada</Sinal>
+  return reserva.retiradaEm ? <Sinal tom="uso">Com você</Sinal> : <Sinal tom="marcado">Marcada</Sinal>
 }
 
 /** As reservas de quem entrou (GET /api/eu/reservas), com a opção de cancelar o que ainda não foi retirado. */
@@ -51,7 +53,7 @@ export default function MinhasReservas() {
                     {diaEHora(reserva.inicio)} até {diaEHora(reserva.fim)}
                   </p>
                 </div>
-                <p className={reserva.atrasada ? css.atrasada : css.situacao}>{situacaoDaReserva(reserva)}</p>
+                <p>{situacaoDaReserva(reserva)}</p>
                 {reserva.status === 'ATIVA' && !reserva.retiradaEm && (
                   <DoisToques
                     acao="Cancelar"

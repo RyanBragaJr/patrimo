@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router'
 import { api, type Ativo, type Categoria, type Pagina, type StatusAtivo } from '../api.ts'
 import Busca from '../componentes/Busca.tsx'
 import FormularioDeItem from '../componentes/FormularioDeItem.tsx'
+import { SinalDoItem } from '../componentes/Sinal.tsx'
 import Tabela from '../componentes/Tabela.tsx'
 import { useFiltros } from '../filtros.ts'
 import { NOME_DO_STATUS } from '../formato.ts'
@@ -105,7 +106,9 @@ export default function Acervo() {
               {(a.marca || a.modelo) && <small>{[a.marca, a.modelo].filter(Boolean).join(' ')}</small>}
             </td>
             <td>{a.categoria.nome}</td>
-            <td>{NOME_DO_STATUS[a.status]}</td>
+            <td>
+              <SinalDoItem status={a.status} />
+            </td>
             <td>{a.localizacao}</td>
           </tr>
         )}
