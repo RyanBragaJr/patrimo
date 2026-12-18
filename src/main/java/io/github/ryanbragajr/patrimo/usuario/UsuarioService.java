@@ -19,11 +19,14 @@ public class UsuarioService {
     private final UsuarioRepository usuarios;
     private final PessoaRepository pessoas;
     private final PasswordEncoder codificador;
+    private final Tentativas tentativas;
 
-    public UsuarioService(UsuarioRepository usuarios, PessoaRepository pessoas, PasswordEncoder codificador) {
+    public UsuarioService(UsuarioRepository usuarios, PessoaRepository pessoas, PasswordEncoder codificador,
+            Tentativas tentativas) {
         this.usuarios = usuarios;
         this.pessoas = pessoas;
         this.codificador = codificador;
+        this.tentativas = tentativas;
     }
 
     public Page<UsuarioResponse> listar(Pageable pagina) {
@@ -71,10 +74,13 @@ public class UsuarioService {
     @Transactional
     public void trocarSenha(Long pessoaId, TrocaDeSenhaRequest dados) {
         Usuario usuario = obter(pessoaId);
+        String email = usuario.getPessoa().getEmail();
+        tentativas.registrar(email); // o mesmo limite do login: uma sessão esquecida aberta não serve para adivinhar a senha
         // Uma senha com mais de 72 bytes nunca foi gravada, então nem chega ao bcrypt
         if (!Senha.cabeNoBcrypt(dados.senhaAtual()) || !codificador.matches(dados.senhaAtual(), usuario.getSenhaHash())) {
             throw new RegraVioladaException("A senha atual não confere.");
         }
+        tentativas.acertou(email);
         if (!Senha.cabeNoBcrypt(dados.novaSenha())) {
             throw new RegraVioladaException("A nova senha passa de " + Senha.MAXIMO_EM_BYTES
                     + " bytes, o limite do bcrypt. Cada letra com acento conta 2.");

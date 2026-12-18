@@ -23,7 +23,7 @@ describe('Moldura', () => {
     const roteador = abrir('/pessoas')
 
     const menu = await screen.findByRole('navigation', { name: 'Principal' })
-    expect(within(menu).getAllByRole('link').map((link) => link.textContent)).toEqual(['Acervo', 'Minhas reservas'])
+    expect(within(menu).getAllByRole('link').map((link) => link.textContent)).toEqual(['Acervo', 'Meus itens'])
     await waitFor(() => expect(roteador.state.location.pathname).toBe('/minhas-reservas'))
     expect(pedidos.some((p) => p.caminho.startsWith('/api/pessoas'))).toBe(false)
   })

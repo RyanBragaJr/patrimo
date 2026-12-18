@@ -232,7 +232,7 @@ As fontes vêm do `@fontsource` em `main.tsx`, só o subconjunto latino e só os
 - **Listas (Acervo, Movimentos, Pessoas; `Lista.module.css`):** título, contagem e o botão de cadastrar numa linha; o formulário aberto logo abaixo; depois os filtros e a tabela. A busca vai até 40rem. Movimentos troca a busca por abas (Reservas, Empréstimos, Consertos) e um "Mostrar".
 - **Ficha da pessoa:** abre numa linha da tabela, embaixo da pessoa, com dados e acesso lado a lado (`minmax(22rem, 1fr)`); no celular, fica presa na largura da tela enquanto a tabela rola.
 - **Valores e Minha conta:** uma coluna de até 44rem.
-- **Minhas reservas:** uma coluna de até 48rem.
+- **Meus itens:** uma coluna de até 48rem, com "Emprestados a você" em cima e "Suas reservas" embaixo.
 - **Entrar:** o cartão centralizado, `min(100%, 26rem)`, em `100dvh`.
 - **Ritmo:** múltiplos de 1/8 de rem (0.25, 0.375, 0.5, 0.625, 0.75, 1, 1.25, 1.375, 1.5, 1.75, 2). Célula de tabela 0.75rem 0.625rem; segmento do passe 0.625rem 0; item de lista 0.75rem 0 a 1rem 0 com `border-top` em divisa.
 - **Alvo de toque:** 44px de altura para botão, campo, aba e link da navegação. As exceções do build são a busca do topo e o "Sair" (36px) e o Visto (32px). Numa tela nova, use 44px.
@@ -291,7 +291,7 @@ A tabela de partidas: hora, código, item, com, movimento, situação, em ordem 
 ### Navegação (Moldura)
 Barra do topo em tinta com a marca, a navegação principal, a busca rápida e a conta: o nome, que leva a Minha conta, e "Sair". A busca vai para `/acervo?busca=`, mas um código inteiro (`PAT-000123`, digitado ou vindo do leitor) abre o item direto e limpa o campo para a próxima leitura.
 - Links da navegação: texto 2, hover texto, ativo (`aria-current="page"`) com sublinhado de 2px em azul e peso 600. A marca e o nome da conta ficam em texto.
-- O menu mostra só o que o papel pode: o gestor vê Hoje, Acervo, Movimentos, Pessoas e Valores; o colaborador, Acervo e Minhas reservas. As rotas do gestor ficam dentro de `SoGestor`. Um sexto link não cabe em 375px: antes de somar, junte telas.
+- O menu mostra só o que o papel pode: o gestor vê Hoje, Acervo, Movimentos, Pessoas e Valores; o colaborador, Acervo e Meus itens. As rotas do gestor ficam dentro de `SoGestor`. Um sexto link não cabe em 375px: antes de somar, junte telas.
 - "Pular para o conteúdo" fica fora da tela até receber foco.
 
 ### Peças das telas de lista (`componentes/`)
@@ -321,7 +321,7 @@ Valem para todas as telas, e as novas seguem os mesmos.
 - **Destrutivo em dois toques.** Cancelar uma reserva e gerar senha nova usam `DoisToques`; a baixa de um item já tem os dois no formulário ("Dar baixa" e "Confirmar baixa"). Registrar retirada ou devolução é um toque só. O primeiro toque troca o botão por "Confirmar …" (principal, com foco) e "Manter"; só o segundo chama a API. O nome do alvo vai em texto oculto no botão.
 - **`aria-disabled`, nunca `disabled`, durante o pedido.** Um botão desligado perde o foco no meio do pedido. O handler ignora o clique enquanto `isPending`.
 - **Foco depois de uma ação assíncrona.** Ao trocar de rota, o foco vai para o `h1` da tela (Moldura). Com erro de campo, o foco vai para o primeiro `[aria-invalid="true"]`. Quando a ação some com o botão (devolução registrada, reserva cancelada, Visto), o foco vai para um alvo estável: o passe (`aside` com `tabIndex={-1}`), a mensagem de status ou o nome do item na mesma linha. O sucesso de um formulário em linha recebe o foco por ref de callback estável.
-- **`role="status"` fora do conteúdo com `key`.** A mensagem de confirmação fica fora do componente que troca de `key` ou sai da lista (fora do passe no Hoje, acima da lista em Minhas reservas), para continuar lá e ser anunciada quando o conteúdo some.
+- **`role="status"` fora do conteúdo com `key`.** A mensagem de confirmação fica fora do componente que troca de `key` ou sai da lista (fora do passe no Hoje, acima da lista em Meus itens), para continuar lá e ser anunciada quando o conteúdo some.
 - **A API manda.** O menu e os botões escondem o que o papel não pode, mas a permissão é do back-end; o erro dele (ProblemDetail, em português) aparece como veio, perto de onde aconteceu. Num formulário, a recusa aparece logo acima dos botões, e a tela se atualiza por trás, porque ela costuma dizer que o item mudou. O formulário vale para o registro de quando abriu: se outra pessoa o encerrar, a API recusa.
 - **Estado na URL** quando o resultado pode ser enviado a alguém (busca, filtros, aba e página das listas).
 - **Datas curtas.** `18/12, 16:00`; o ano só aparece quando não é o atual (`15/01/2024, 10:20`). Quem cuida disso é o `formato.ts`.

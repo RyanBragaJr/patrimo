@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { api, type Ativo, type Categoria, type Pagina, type StatusAtivo } from '../api.ts'
 import Busca from '../componentes/Busca.tsx'
 import FormularioDeItem from '../componentes/FormularioDeItem.tsx'
@@ -19,6 +19,7 @@ export default function Acervo() {
   useTitulo('Acervo')
   const gestor = useEuLogado().papel === 'GESTOR'
   const navegar = useNavigate()
+  const chegada = useLocation().state as { aviso?: string } | null
   const { ler, pagina, filtrar } = useFiltros()
   const [busca, categoria, status] = [ler('busca'), ler('categoria'), ler('status')]
   const [cadastrando, setCadastrando] = useState(false)
@@ -47,6 +48,13 @@ export default function Acervo() {
           </button>
         )}
       </header>
+
+      {/* De quem excluiu um item (item/Excluir.tsx): a Moldura põe o foco aqui, e o leitor de tela ouve o que aconteceu */}
+      {chegada?.aviso && (
+        <p data-chegada className={css.chegada}>
+          {chegada.aviso}
+        </p>
+      )}
 
       {cadastrando && (
         <div className={css.aberto}>

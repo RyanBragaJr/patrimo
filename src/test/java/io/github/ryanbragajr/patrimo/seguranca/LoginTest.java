@@ -1,13 +1,16 @@
 package io.github.ryanbragajr.patrimo.seguranca;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.doThrow;
 
 import com.jayway.jsonpath.JsonPath;
 import io.github.ryanbragajr.patrimo.TestcontainersConfiguration;
+import io.github.ryanbragajr.patrimo.erro.RegraVioladaException;
 import io.github.ryanbragajr.patrimo.pessoa.Pessoa;
 import io.github.ryanbragajr.patrimo.pessoa.PessoaRepository;
 import io.github.ryanbragajr.patrimo.usuario.AtualizacaoDeUsuarioRequest;
 import io.github.ryanbragajr.patrimo.usuario.Papel;
+import io.github.ryanbragajr.patrimo.usuario.SenhasVazadas;
 import io.github.ryanbragajr.patrimo.usuario.UsuarioRequest;
 import io.github.ryanbragajr.patrimo.usuario.UsuarioService;
 import java.net.CookieManager;
@@ -24,13 +27,20 @@ import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 /**
  * O login como a interface vai usar: HTTP de verdade, com cookies, sem nenhum atalho de teste.
@@ -54,6 +64,10 @@ class LoginTest {
 
     @Autowired
     JdbcTemplate jdbc;
+
+    // A única peça trocada: ela consulta a internet, e um teste não pode depender disso (SenhasVazadasTest cuida dela)
+    @MockitoBean
+    SenhasVazadas vazadas;
 
     /** Um navegador de mentira: 127.0.0.1 porque o CookieManager do Java não guarda cookie de "localhost", sem ponto. */
     final class Navegador {
@@ -272,6 +286,162 @@ class LoginTest {
         assertThat(lista.body()).contains("nina.nova@empresa.com").doesNotContain("{bcrypt}", "senha");
         // A senha temporária entra de verdade
         logado("nina.nova@empresa.com", JsonPath.read(criado.body(), "$.senhaTemporaria"));
+    }
+
+    /** As 6 respostas de quem erra 5 vezes e, na sexta, manda a senha certa. */
+    private List<HttpResponse<String>> errarCincoEAcertar(String email, String senhaCerta) throws Exception {
+        Navegador navegador = new Navegador();
+        navegador.get("/api/eu");
+        List<HttpResponse<String>> respostas = new ArrayList<>();
+        for (int i = 0; i < 5; i++) {
+            respostas.add(navegador.entrar(email, "senha errada número " + i, true));
+        }
+        respostas.add(navegador.entrar(email, senhaCerta, true));
+        return respostas;
+    }
+
+    @Test
+    void depoisDeCincoErrosNemASenhaCertaEntra() throws Exception {
+        String senha = novoLogin(novaPessoa("Fabi Forca", "fabi.forca@empresa.com"), Papel.COLABORADOR);
+
+        List<HttpResponse<String>> daFabi = errarCincoEAcertar("fabi.forca@empresa.com", senha);
+        List<HttpResponse<String>> deNinguem = errarCincoEAcertar("nao.existe@empresa.com", senha);
+
+        assertThat(daFabi).extracting(HttpResponse::statusCode).containsExactly(401, 401, 401, 401, 401, 429);
+        HttpResponse<String> barrada = daFabi.getLast();
+        assertThat(JsonPath.<String>read(barrada.body(), "$.detail"))
+                .isEqualTo("Muitas tentativas. Espere 1 minuto e tente de novo.");
+        assertThat(Integer.parseInt(barrada.headers().firstValue("Retry-After").orElseThrow())).isBetween(1, 60);
+        // Quem não tem login recebe exatamente o mesmo: o limite não revela quem tem
+        assertThat(deNinguem).extracting(HttpResponse::statusCode).containsExactly(401, 401, 401, 401, 401, 429);
+        assertThat(JsonPath.<String>read(deNinguem.getLast().body(), "$.detail"))
+                .isEqualTo(JsonPath.<String>read(barrada.body(), "$.detail"));
+    }
+
+    @Test
+    void vinteSenhasNoMesmoInstanteNaoPassamJuntas() throws Exception {
+        novoLogin(novaPessoa("Rita Rajada", "rita.rajada@empresa.com"), Papel.COLABORADOR);
+        CountDownLatch largada = new CountDownLatch(1);
+        List<Future<Integer>> pedidos = new ArrayList<>();
+        try (ExecutorService linhas = Executors.newFixedThreadPool(20)) {
+            for (int i = 0; i < 20; i++) {
+                Navegador navegador = new Navegador();
+                navegador.get("/api/eu");
+                String chute = "chute número " + i;
+                pedidos.add(linhas.submit(() -> {
+                    largada.await();
+                    return navegador.entrar("rita.rajada@empresa.com", chute, true).statusCode();
+                }));
+            }
+            largada.countDown();
+        }
+
+        List<Integer> codigos = new ArrayList<>();
+        for (Future<Integer> pedido : pedidos) {
+            codigos.add(pedido.get());
+        }
+        assertThat(codigos).filteredOn(codigo -> codigo == 401).hasSize(5);
+        assertThat(codigos).filteredOn(codigo -> codigo == 429).hasSize(15);
+    }
+
+    @Test
+    void aSenhaAtualTemOMesmoLimite() throws Exception {
+        String senha = novoLogin(novaPessoa("Caco Chute", "caco.chute@empresa.com"), Papel.COLABORADOR);
+        Navegador navegador = logado("caco.chute@empresa.com", senha);
+        String troca = "{\"senhaAtual\": \"%s\", \"novaSenha\": \"pão de queijo com café\"}";
+
+        for (int i = 0; i < 5; i++) {
+            assertThat(navegador.json("PUT", "/api/eu/senha", troca.formatted("chute " + i)).statusCode()).isEqualTo(422);
+        }
+        assertThat(navegador.json("PUT", "/api/eu/senha", troca.formatted(senha)).statusCode()).isEqualTo(429);
+    }
+
+    @Test
+    void aSenhaVazadaNaoEntra() throws Exception {
+        String senha = novoLogin(novaPessoa("Vera Vazada", "vera.vazada@empresa.com"), Papel.COLABORADOR);
+        Navegador navegador = logado("vera.vazada@empresa.com", senha);
+        doThrow(new RegraVioladaException("Esta senha já vazou.")).when(vazadas).recusarVazada("uma senha já vazada");
+
+        HttpResponse<String> recusada = navegador.json("PUT", "/api/eu/senha",
+                "{\"senhaAtual\": \"%s\", \"novaSenha\": \"uma senha já vazada\"}".formatted(senha));
+
+        assertThat(recusada.statusCode()).isEqualTo(422);
+        assertThat(recusada.body()).contains("Esta senha já vazou.");
+        logado("vera.vazada@empresa.com", senha); // a de antes continua valendo
+    }
+
+    @Test
+    void desativarOuMudarOPapelDerrubaASessaoNaHora() throws Exception {
+        Navegador gestor = logado("gina.guarda@empresa.com",
+                novoLogin(novaPessoa("Gina Guarda", "gina.guarda@empresa.com"), Papel.GESTOR));
+        Pessoa davi = novaPessoa("Davi Dentro", "davi.dentro@empresa.com");
+        String senha = novoLogin(davi, Papel.COLABORADOR);
+        Navegador noPc = logado("davi.dentro@empresa.com", senha);
+        Navegador noCelular = logado("davi.dentro@empresa.com", senha);
+        assertThat(noPc.get("/api/hoje").statusCode()).isEqualTo(403);
+
+        assertThat(gestor.json("PUT", "/api/usuarios/" + davi.getId(), "{\"papel\": \"GESTOR\", \"ativo\": true}")
+                .statusCode()).isEqualTo(200);
+
+        HttpResponse<String> depois = noPc.get("/api/eu");
+        assertThat(depois.statusCode()).isEqualTo(401);
+        assertThat(depois.body()).contains("Entre no Patrimo para continuar.");
+        assertThat(noCelular.get("/api/eu").statusCode()).isEqualTo(401);
+        // No mesmo navegador, entrando de novo, o papel novo já vale
+        assertThat(noPc.entrar("davi.dentro@empresa.com", senha, true).statusCode()).isEqualTo(204);
+        assertThat(noPc.get("/api/hoje").statusCode()).isEqualTo(200);
+
+        assertThat(gestor.json("PUT", "/api/usuarios/" + davi.getId(), "{\"papel\": \"GESTOR\", \"ativo\": false}")
+                .statusCode()).isEqualTo(200);
+        assertThat(noPc.get("/api/hoje").statusCode()).isEqualTo(401);
+        assertThat(gestor.get("/api/eu").statusCode()).isEqualTo(200); // a sessão dos outros não muda
+    }
+
+    @Test
+    void aSenhaNovaDoGestorDerrubaAPessoaMasNaoQuemAGerou() throws Exception {
+        Pessoa gael = novaPessoa("Gael Gerador", "gael.gerador@empresa.com");
+        Pessoa nara = novaPessoa("Nara Nova", "nara.nova@empresa.com");
+        Navegador gestor = logado("gael.gerador@empresa.com", novoLogin(gael, Papel.GESTOR));
+        Navegador daNara = logado("nara.nova@empresa.com", novoLogin(nara, Papel.COLABORADOR));
+
+        assertThat(gestor.json("POST", "/api/usuarios/" + nara.getId() + "/senha", "{}").statusCode()).isEqualTo(200);
+        assertThat(daNara.get("/api/eu").statusCode()).isEqualTo(401);
+
+        // Para si mesmo: a senha só aparece uma vez, e ele ainda precisa estar dentro para copiá-la
+        assertThat(gestor.json("POST", "/api/usuarios/" + gael.getId() + "/senha", "{}").statusCode()).isEqualTo(200);
+        assertThat(gestor.get("/api/eu").statusCode()).isEqualTo(200);
+    }
+
+    @Test
+    void trocarAPropriaSenhaDerrubaSoAsOutrasSessoes() throws Exception {
+        String senha = novoLogin(novaPessoa("Olga Outras", "olga.outras@empresa.com"), Papel.COLABORADOR);
+        Navegador esquecida = logado("olga.outras@empresa.com", senha);
+        Navegador atual = logado("olga.outras@empresa.com", senha);
+
+        assertThat(atual.json("PUT", "/api/eu/senha",
+                "{\"senhaAtual\": \"%s\", \"novaSenha\": \"pão de queijo com café\"}".formatted(senha)).statusCode()).isEqualTo(204);
+
+        assertThat(esquecida.get("/api/eu").statusCode()).isEqualTo(401);
+        assertThat(atual.get("/api/eu").statusCode()).isEqualTo(200);
+    }
+
+    @Test
+    void quemHerdaOEmailDeOutraPessoaNaoHerdaASessaoDela() throws Exception {
+        Navegador gestor = logado("zeca.zelo@empresa.com",
+                novoLogin(novaPessoa("Zeca Zelo", "zeca.zelo@empresa.com"), Papel.GESTOR));
+        Pessoa antiga = novaPessoa("Iris Antiga", "recepcao@empresa.com");
+        Pessoa nova = novaPessoa("Ivo Novo", "ivo.novo@empresa.com");
+        Navegador daAntiga = logado("recepcao@empresa.com", novoLogin(antiga, Papel.COLABORADOR));
+        String senhaDoNovo = novoLogin(nova, Papel.COLABORADOR);
+        // O e-mail da recepção troca de mãos com a Iris ainda logada
+        gestor.json("PUT", "/api/pessoas/" + antiga.getId(), "{\"nome\": \"Iris Antiga\", \"email\": \"iris@empresa.com\"}");
+        gestor.json("PUT", "/api/pessoas/" + nova.getId(), "{\"nome\": \"Ivo Novo\", \"email\": \"recepcao@empresa.com\"}");
+        Navegador doNovo = logado("recepcao@empresa.com", senhaDoNovo);
+
+        gestor.json("PUT", "/api/usuarios/" + nova.getId(), "{\"papel\": \"COLABORADOR\", \"ativo\": false}");
+
+        assertThat(doNovo.get("/api/eu").statusCode()).isEqualTo(401);
+        assertThat(daAntiga.get("/api/eu").statusCode()).isEqualTo(200);
     }
 
     @Test

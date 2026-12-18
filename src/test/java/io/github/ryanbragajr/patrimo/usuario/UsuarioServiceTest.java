@@ -12,6 +12,7 @@ import io.github.ryanbragajr.patrimo.erro.NaoEncontradoException;
 import io.github.ryanbragajr.patrimo.erro.RegraVioladaException;
 import io.github.ryanbragajr.patrimo.pessoa.Pessoa;
 import io.github.ryanbragajr.patrimo.pessoa.PessoaRepository;
+import java.time.Clock;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -39,7 +40,7 @@ class UsuarioServiceTest {
 
     @BeforeEach
     void montar() {
-        servico = new UsuarioService(usuarios, pessoas, codificador);
+        servico = new UsuarioService(usuarios, pessoas, codificador, new Tentativas(Clock.systemUTC()));
     }
 
     private static Pessoa pessoa(long id, String nome, String email) {

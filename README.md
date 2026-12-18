@@ -156,10 +156,15 @@ O login é por sessão, com o Spring Security: `POST /api/login` com os campos `
 - **Senhas** seguem a [NIST SP 800-63B-4](https://pages.nist.gov/800-63-4/sp800-63b.html): no mínimo 15 caracteres, sem regra de maiúscula, número ou símbolo, e sem troca periódica. Ficam em bcrypt (`{bcrypt}$2a$...`).
 - O bcrypt só lê os primeiros 72 bytes da senha. Por isso a API recusa uma senha nova com mais de 72 bytes em UTF-8 (cada letra com acento conta 2), em vez de cortar o resto em silêncio.
 - O gestor dá o acesso a uma pessoa na ficha dela, em Pessoas, e recebe uma senha temporária, que aparece uma vez só. A pessoa troca em Minha conta. Não dá para desativar nem rebaixar o último gestor.
+- **Limite de tentativas:** depois de 5 senhas erradas seguidas, a próxima espera 1 minuto, depois 2, 4, 8 e no máximo 15, com 429 e `Retry-After`. Acertar a senha zera a conta. A tentativa conta antes de a senha ser conferida, então 20 pedidos ao mesmo tempo não passam juntos. Vale por e-mail, exista ele ou não, para a resposta não revelar quem tem login. A senha atual, em Minha conta, entra no mesmo limite.
+- **Senha vazada:** ao trocar a senha, a API consulta o [Have I Been Pwned](https://haveibeenpwned.com/Passwords) e recusa a que já apareceu em vazamentos. Só os 5 primeiros caracteres do hash saem do servidor. Se a consulta falhar ou passar de 2 segundos, a troca segue, com um aviso no log.
+- **Sessão encerrada na hora:** desativar alguém, mudar o papel ou gerar uma senha nova derruba as sessões abertas da pessoa. Trocar a própria senha derruba as outras e mantém a atual.
+- **Limites conhecidos:**
+  - a contagem de tentativas fica na memória (até 10 mil e-mails) e zera quando o servidor reinicia;
+  - quem sabe o e-mail de alguém consegue fazer essa pessoa esperar até 15 minutos para entrar;
+  - a NIST manda desativar a senha depois de 100 erros seguidos. Aqui há só a espera, para ninguém conseguir trancar o gestor de fora.
 - **Fica para depois**:
-  - o limite de tentativas de login e a lista de senhas vazadas que a NIST pede (fase 7);
   - o segundo fator e o "esqueci minha senha" por e-mail;
-  - derrubar a sessão na hora: desativar alguém ou trocar a senha vale a partir do próximo login, e uma sessão aberta continua até sair ou ficar 30 minutos parada;
   - esconder do colaborador o valor de compra dos itens.
 
 ## Como rodar
@@ -212,7 +217,7 @@ Na imagem Docker, o build do Vite entra no jar, e o próprio Spring entrega a in
 | Segurança | MockMvc e HTTP de verdade, com cookies | cada rota como anônimo, colaborador e gestor; o login sem o token de CSRF; a senha de 100 caracteres que devolve 401, e não 500 |
 | Interface | Vitest, Testing Library, axe-core | quem abre o QR sem login entra e volta para o item; a linha atrasada fica acesa até o "Visto"; se o item troca de mãos com o formulário aberto, a devolução não entra no empréstimo de outra pessoa; o token de CSRF só vai em quem escreve; nenhuma tela com erro de acessibilidade |
 
-A API tem 334 testes, com 99% das linhas e 95% dos ramos cobertos (JaCoCo), e a interface tem 65. O CI roda tudo a cada push.
+A API tem 360 testes, com 99% das linhas e 94% dos ramos cobertos (JaCoCo), e a interface tem 67. O CI roda tudo a cada push.
 
 Os relógios dos testes de unidade são parados (`Clock.fixed`). Um deles marca 23h de 10/03 em São Paulo, que já é 11/03 no servidor (UTC), e confere que um empréstimo que vence no dia 10 ainda não aparece como atrasado.
 

@@ -10,6 +10,7 @@ import { SinalDoItem } from '../componentes/Sinal.tsx'
 import { diaComAno, diaEHora, dinheiro, hojeNoCampo } from '../formato.ts'
 import { acoesDoItem, type AcaoDoItem } from '../item/acoes.ts'
 import { comQuemEsta } from '../item/comQuemEsta.ts'
+import Excluir from '../item/Excluir.tsx'
 import { DarBaixa, Emprestar, FecharConserto, MandarParaConserto, Receber } from '../item/Formularios.tsx'
 import { useEuLogado } from '../sessao.ts'
 import { useTitulo } from '../titulo.ts'
@@ -107,7 +108,7 @@ function PaginaDoItem({ ativo: a, erro }: { ativo: Ativo; erro: Error | null }) 
               `Reservado para ${reserva.pessoa.nome}: ${periodo}.`
             ) : (
               <>
-                Reservado para você: {periodo}. <Link to="/minhas-reservas">Ver minhas reservas</Link>
+                Reservado para você: {periodo}. <Link to="/minhas-reservas">Ver em Meus itens</Link>
               </>
             ),
           )
@@ -119,7 +120,12 @@ function PaginaDoItem({ ativo: a, erro }: { ativo: Ativo; erro: Error | null }) 
     conserto: () => <MandarParaConserto {...doFormulario} />,
     'fechar-conserto': () => <FecharConserto {...doFormulario} conserto={conserto.data} />,
     baixa: () => <DarBaixa {...doFormulario} />,
-    editar: () => <FormularioDeItem {...doFormulario} aoConcluir={() => concluir('Cadastro atualizado.')} />,
+    editar: () => (
+      <>
+        <FormularioDeItem {...doFormulario} aoConcluir={() => concluir('Cadastro atualizado.')} />
+        <Excluir ativo={a} />
+      </>
+    ),
   }
 
   const marcaEModelo = [a.marca, a.modelo].filter(Boolean).join(' ')

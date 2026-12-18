@@ -37,6 +37,14 @@ class TratadorDeErros extends ResponseEntityExceptionHandler {
         return ProblemDetail.forStatusAndDetail(HttpStatusCode.valueOf(422), erro.getMessage());
     }
 
+    // Senhas erradas demais em seguida, no login ou na troca de senha: o Retry-After diz os segundos que faltam
+    @ExceptionHandler(MuitasTentativasException.class)
+    ResponseEntity<ProblemDetail> muitasTentativas(MuitasTentativasException erro) {
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header(HttpHeaders.RETRY_AFTER, String.valueOf(erro.getSegundos()))
+                .body(ProblemDetail.forStatusAndDetail(HttpStatus.TOO_MANY_REQUESTS, erro.getMessage()));
+    }
+
     // Do filtro de segurança: sem login (pediu uma rota fechada) ou login errado (e-mail desconhecido, senha errada ou conta
     // inativa: o mesmo texto para os três, para não revelar quem tem login)
     @ExceptionHandler(AuthenticationException.class)

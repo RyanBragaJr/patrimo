@@ -2,6 +2,10 @@
   max-width: 48rem;
 }
 
+.parte {
+  margin-top: 1.5rem;
+}
+
 .reserva {
   display: flex;
   flex-wrap: wrap;

@@ -37,13 +37,15 @@ function Moldura({ eu, children }: { eu: Eu; children: ReactNode }) {
   const conteudo = useRef<HTMLElement>(null)
   const primeira = useRef(true)
   // Ao trocar de tela, o foco vai para o título dela (ou para o conteúdo, se ele ainda está carregando): quem usa
-  // leitor de tela ouve onde chegou, em vez de ficar no link que acabou de clicar
+  // leitor de tela ouve onde chegou, em vez de ficar no link que acabou de clicar. Um aviso do que acabou de acontecer
+  // (data-chegada) vem antes do título.
   useEffect(() => {
     if (primeira.current) {
       primeira.current = false
       return
     }
-    const alvo = conteudo.current?.querySelector<HTMLElement>('h1') ?? conteudo.current
+    const achar = (seletor: string) => conteudo.current?.querySelector<HTMLElement>(seletor)
+    const alvo = achar('[data-chegada]') ?? achar('h1') ?? conteudo.current
     alvo?.setAttribute('tabindex', '-1')
     alvo?.focus()
   }, [pathname])
@@ -82,7 +84,7 @@ function Moldura({ eu, children }: { eu: Eu; children: ReactNode }) {
               <NavLink to="/valores">Valores</NavLink>
             </>
           ) : (
-            <NavLink to="/minhas-reservas">Minhas reservas</NavLink>
+            <NavLink to="/minhas-reservas">Meus itens</NavLink>
           )}
         </nav>
         <form role="search" aria-label="Busca rápida" className={css.busca} onSubmit={buscar}>

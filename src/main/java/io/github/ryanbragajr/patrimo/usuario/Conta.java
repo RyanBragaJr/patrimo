@@ -30,4 +30,16 @@ public class Conta extends User {
     public boolean gestor() {
         return papel == Papel.GESTOR;
     }
+
+    // O registro de sessões junta as de contas iguais. O User compara pelo e-mail, que muda: quem herdasse o e-mail antigo
+    // de alguém com a sessão aberta entraria no grupo dele, e derrubar uma pessoa não acharia as sessões da outra.
+    @Override
+    public boolean equals(Object outra) {
+        return outra instanceof Conta conta && conta.pessoaId.equals(pessoaId);
+    }
+
+    @Override
+    public int hashCode() {
+        return pessoaId.hashCode();
+    }
 }

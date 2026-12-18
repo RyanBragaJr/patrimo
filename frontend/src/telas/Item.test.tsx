@@ -170,6 +170,48 @@ describe('Item', () => {
     expect(await screen.findByText('O item está no conserto.')).toHaveFocus()
   })
 
+  it('excluir um cadastro errado pede dois toques e volta ao acervo, com o foco no aviso', async () => {
+    const pedidos = apiFalsa({
+      ...paraOGestor(() => NOTEBOOK),
+      'GET /api/categorias': { corpo: [NOTEBOOK.categoria] },
+      'GET /api/ativos?page=0&size=20': pagina(),
+      'DELETE /api/ativos/5': { status: 204 },
+    })
+    const roteador = abrir('/acervo/5')
+    const usuario = userEvent.setup()
+
+    await usuario.click(await screen.findByRole('button', { name: 'Editar' }))
+    await usuario.click(screen.getByRole('button', { name: 'Excluir o PAT-000005' }))
+    expect(pedidos.some((p) => p.metodo === 'DELETE')).toBe(false)
+    await semViolacoes()
+    const antes = pedidos.length
+    await usuario.click(screen.getByRole('button', { name: 'Confirmar exclusão: o PAT-000005' }))
+
+    expect(await screen.findByText('PAT-000005 excluído.')).toHaveFocus()
+    expect(roteador.state.location.pathname).toBe('/acervo')
+    await screen.findByText(/Nenhum item com esses filtros/)
+    // Nenhum pedido pelo item que acabou de sumir
+    expect(pedidos.slice(antes).filter((p) => p.metodo === 'GET' && p.caminho.startsWith('/api/ativos/5'))).toEqual([])
+  })
+
+  it('se o item já tem histórico, a recusa da API aparece e ele continua na tela', async () => {
+    const recusa = 'O PAT-000005 tem empréstimos no histórico e não pode ser excluído. Para tirá-lo do patrimônio, dê baixa.'
+    apiFalsa({
+      ...paraOGestor(() => NOTEBOOK),
+      'GET /api/categorias': { corpo: [NOTEBOOK.categoria] },
+      'DELETE /api/ativos/5': { status: 409, corpo: { detail: recusa } },
+    })
+    const roteador = abrir('/acervo/5')
+    const usuario = userEvent.setup()
+
+    await usuario.click(await screen.findByRole('button', { name: 'Editar' }))
+    await usuario.click(screen.getByRole('button', { name: 'Excluir o PAT-000005' }))
+    await usuario.click(screen.getByRole('button', { name: 'Confirmar exclusão: o PAT-000005' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(recusa)
+    expect(roteador.state.location.pathname).toBe('/acervo/5')
+  })
+
   it('depois de "Cancelar", o foco volta para o botão que abriu o formulário', async () => {
     apiFalsa(paraOGestor(() => NOTEBOOK))
     abrir('/acervo/5')
