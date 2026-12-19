@@ -15,8 +15,9 @@
   border-top: 1px solid var(--divisa);
 }
 
+/* 20rem: em nenhum celular a situação cabe ao lado, então ela fica sempre embaixo, igual em todas as linhas */
 .dados {
-  flex: 1 1 16rem;
+  flex: 1 1 20rem;
   min-width: 0;
 }
 

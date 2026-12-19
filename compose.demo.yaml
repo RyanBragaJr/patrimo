@@ -1,0 +1,38 @@
+# Uma empresa fictícia já pronta, para ver o Patrimo funcionando: docker compose -f compose.demo.yaml up --build
+# Abra http://localhost:8094. Roda ao lado da instalação normal (compose.yaml) e não toca nos dados dela.
+name: patrimo-demo
+
+services:
+  db:
+    image: postgres:19-alpine
+    environment:
+      POSTGRES_USER: patrimo
+      POSTGRES_PASSWORD: patrimo # sem porta aberta: só o app desta demonstração alcança o banco
+      POSTGRES_DB: patrimo
+    tmpfs:
+      - /var/lib/postgresql # na memória: parou o container, a demonstração recomeça do zero
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "patrimo", "-d", "patrimo"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+  app:
+    build: .
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/patrimo
+      # Só aqui o Flyway lê também a pasta demo/, que não vai dentro da imagem
+      SPRING_FLYWAY_LOCATIONS: classpath:db/migration,filesystem:/demo
+      PATRIMO_ETIQUETA_ENDERECO: http://localhost:8094
+      # O navegador não separa cookies por porta: com o mesmo nome, entrar aqui derrubaria o login da instalação normal
+      SERVER_SERVLET_SESSION_COOKIE_NAME: PATRIMO_DEMO
+    volumes:
+      - ./demo:/demo:ro
+    ports:
+      - "127.0.0.1:8094:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    read_only: true
+    tmpfs:
+      - /tmp

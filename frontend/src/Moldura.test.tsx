@@ -27,4 +27,19 @@ describe('Moldura', () => {
     await waitFor(() => expect(roteador.state.location.pathname).toBe('/minhas-reservas'))
     expect(pedidos.some((p) => p.caminho.startsWith('/api/pessoas'))).toBe(false)
   })
+  it('a sessão cai no clique do menu: vai para o login, sem quebrar a tela', async () => {
+    const caiu = { status: 401, corpo: { detail: 'Entre no Patrimo para continuar.' } }
+    const vazia = { corpo: { content: [], page: { number: 0, totalPages: 0, totalElements: 0 } } }
+    apiFalsa({
+      'GET /api/eu': { corpo: COLABORADOR },
+      'GET /api/eu/emprestimos?page=0&size=100': vazia,
+      'GET /api/eu/reservas?size=50': vazia,
+      'GET /api/ativos?page=0&size=20': async () => (await new Promise((pronto) => setTimeout(pronto, 20)), caiu),
+      'GET /api/categorias': async () => (await new Promise((pronto) => setTimeout(pronto, 40)), caiu),
+    })
+    abrir('/minhas-reservas')
+    const menu = await screen.findByRole('navigation', { name: 'Principal' })
+    await userEvent.setup().click(within(menu).getByRole('link', { name: 'Acervo' }))
+    expect(await screen.findByRole('button', { name: 'Entrar' })).toBeInTheDocument()
+  })
 })

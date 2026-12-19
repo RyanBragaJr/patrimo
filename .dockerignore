@@ -5,5 +5,10 @@ target/
 .vscode/
 frontend/node_modules/
 frontend/dist/
+# Os testes no navegador rodam fora da imagem: mudar um deles não a refaz
+frontend/e2e/
+frontend/playwright.config.ts
+frontend/test-results/
+frontend/playwright-report/
 src/main/resources/static/
 .impeccable/

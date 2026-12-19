@@ -167,9 +167,26 @@ O login é por sessão, com o Spring Security: `POST /api/login` com os campos `
   - o segundo fator e o "esqueci minha senha" por e-mail;
   - esconder do colaborador o valor de compra dos itens.
 
+## Ver funcionando
+
+Só precisa do Docker. Este comando sobe uma empresa fictícia, com 34 itens, 8 pessoas, atrasos, reservas e histórico:
+
+```bash
+docker compose -f compose.demo.yaml up --build
+```
+
+Abra <http://localhost:8094> e entre com a senha `patrimo-demonstracao`:
+
+| E-mail | Papel | O que ver |
+|---|---|---|
+| `helena@empresa.example` | Gestor | o painel do dia, com os atrasos, e o acervo inteiro |
+| `bruno@empresa.example` | Colaborador | reservar um item e ver o que está com ele, em Meus itens (tente no tamanho do celular) |
+
+Os dados ficam na memória e são montados a partir da hora em que você sobe: parou, recomeça do zero. Eles estão num arquivo fora do programa ([`demo/`](demo/R__empresa_ficticia.sql)), que a instalação normal nunca carrega.
+
 ## Como rodar
 
-Só precisa do Docker:
+Para usar de verdade, com os dados guardados num volume do Docker:
 
 ```bash
 docker compose up --build
@@ -203,6 +220,9 @@ cd frontend
 npm ci
 npm run dev    # http://localhost:5173, atualiza a cada mudança
 npm test       # os testes da interface
+
+npx playwright install --only-shell chromium   # só na primeira vez
+npm run e2e                                    # os testes no navegador: sobem a demonstração sozinhos
 ```
 
 Na imagem Docker, o build do Vite entra no jar, e o próprio Spring entrega a interface.
@@ -216,16 +236,19 @@ Na imagem Docker, o build do Vite entra no jar, e o próprio Spring entrega a in
 | Ponta a ponta | Testcontainers + PostgreSQL 19 | o ciclo inteiro de um notebook até a baixa; a folga entre reservas; 10 empréstimos e 10 reservas simultâneos do mesmo item; a etiqueta lida de volta, o QR e as barras |
 | Segurança | MockMvc e HTTP de verdade, com cookies | cada rota como anônimo, colaborador e gestor; o login sem o token de CSRF; a senha de 100 caracteres que devolve 401, e não 500 |
 | Interface | Vitest, Testing Library, axe-core | quem abre o QR sem login entra e volta para o item; a linha atrasada fica acesa até o "Visto"; se o item troca de mãos com o formulário aberto, a devolução não entra no empréstimo de outra pessoa; o token de CSRF só vai em quem escreve; nenhuma tela com erro de acessibilidade |
+| Navegador | Playwright, axe-core, a demonstração inteira no Docker | o colaborador abre o QR no celular, entra, reserva e cancela; duas pessoas pedem o mesmo horário; quem perde o acesso cai no login no clique seguinte; todas as telas com o contraste de verdade e sem erro no console |
 
-A API tem 360 testes, com 99% das linhas e 94% dos ramos cobertos (JaCoCo), e a interface tem 67. O CI roda tudo a cada push.
+A API tem 367 testes, com 99% das linhas e 94% dos ramos cobertos (JaCoCo), a interface tem 68, e mais 8 usam o sistema inteiro num navegador. O CI roda tudo a cada push.
 
 Os relógios dos testes de unidade são parados (`Clock.fixed`). Um deles marca 23h de 10/03 em São Paulo, que já é 11/03 no servidor (UTC), e confere que um empréstimo que vence no dia 10 ainda não aparece como atrasado.
 
 Os testes de integração usam um Postgres de verdade, não um H2 parecido. Um bug real mostrou por que isso importa: sem o filtro de busca, o Hibernate mandava o parâmetro nulo como binário (`bytea`) e o Postgres recusava a consulta. Um teste reproduz esse caso e agora roda no CI.
 
+Os testes no navegador também pagaram o próprio custo no primeiro dia: quando o gestor cortava o acesso de alguém, a tela dessa pessoa quebrava em vez de ir para o login. Nos testes da interface a API falsa respondia na hora, e isso escondia o defeito.
+
 ## Stack
 
-Java 21 · Spring Boot 4.2 (Web MVC, Data JPA, Validation, Security) · PostgreSQL 19 · Flyway · springdoc-openapi · ZXing · React 19 · TypeScript · Vite · TanStack Query · JUnit 5 · Testcontainers · JaCoCo · Vitest · Testing Library · axe-core · Docker · GitHub Actions
+Java 21 · Spring Boot 4.2 (Web MVC, Data JPA, Validation, Security) · PostgreSQL 19 · Flyway · springdoc-openapi · ZXing · React 19 · TypeScript · Vite · TanStack Query · JUnit 5 · Testcontainers · JaCoCo · Vitest · Testing Library · Playwright · axe-core · Docker · GitHub Actions
 
 ## Próxima fase
 

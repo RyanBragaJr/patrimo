@@ -15,7 +15,7 @@ export function Protegida() {
   if (!eu.data) return <Navigate replace to={`/entrar?volta=${encodeURIComponent(local.pathname + local.search)}`} />
   return (
     <Moldura eu={eu.data}>
-      <Outlet />
+      <Outlet context={eu.data} />
     </Moldura>
   )
 }
