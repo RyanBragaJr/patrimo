@@ -6,6 +6,7 @@ import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.endsWith;
 import static org.hamcrest.Matchers.startsWith;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -14,6 +15,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.jayway.jsonpath.JsonPath;
 import io.github.ryanbragajr.patrimo.ComoGestor;
 import io.github.ryanbragajr.patrimo.TestcontainersConfiguration;
+import io.github.ryanbragajr.patrimo.usuario.Conta;
+import io.github.ryanbragajr.patrimo.usuario.Papel;
 import java.sql.SQLException;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -219,6 +222,37 @@ class ReservaIntegracaoTest {
         mvc.perform(get("/api/ativos/disponiveis")
                         .param("inicio", amanhaAs(13, 0).toString()).param("fim", amanhaAs(12, 0).toString()))
                 .andExpect(status().isUnprocessableEntity());
+    }
+
+    @Test
+    void oColegaVeQuemReservouMasNaoOEmailNemAObservacao() throws Exception { // a lista de pessoas é só do gestor
+        long sala = novoReservavel("Projetor da agenda");
+        long lia = novaPessoa("Lia Dona", "lia.dona@empresa.com");
+        long noe = novaPessoa("Noé Colega", "noe.colega@empresa.com");
+        String pedido = """
+                {"ativoId": %d, "pessoaId": %d, "inicio": "%s", "fim": "%s", "observacao": "Consulta médica"}
+                """;
+        criado(postar("/api/reservas", pedido.formatted(sala, lia, amanhaAs(9, 0), amanhaAs(10, 0))));
+        Conta dona = new Conta(lia, "lia.dona@empresa.com", "x", Papel.COLABORADOR);
+        Conta colega = new Conta(noe, "noe.colega@empresa.com", "x", Papel.COLABORADOR);
+
+        mvc.perform(get("/api/ativos/{id}/agenda", sala).with(user(colega)))
+                .andExpect(jsonPath("$[0].pessoa.nome").value("Lia Dona"))
+                .andExpect(jsonPath("$[0].pessoa.email").isEmpty())
+                .andExpect(jsonPath("$[0].observacao").isEmpty());
+        // O aviso de horário ocupado também traz a reserva do outro
+        mvc.perform(post("/api/reservas").with(user(colega)).contentType(MediaType.APPLICATION_JSON)
+                        .content(pedido.formatted(sala, noe, amanhaAs(9, 0), amanhaAs(10, 0))))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.conflito.pessoa.nome").value("Lia Dona"))
+                .andExpect(jsonPath("$.conflito.pessoa.email").isEmpty())
+                .andExpect(jsonPath("$.conflito.observacao").isEmpty());
+
+        // Quem reservou e o gestor continuam vendo tudo
+        mvc.perform(get("/api/ativos/{id}/agenda", sala).with(user(dona)))
+                .andExpect(jsonPath("$[0].observacao").value("Consulta médica"));
+        mvc.perform(get("/api/ativos/{id}/agenda", sala))
+                .andExpect(jsonPath("$[0].pessoa.email").value("lia.dona@empresa.com"));
     }
 
     @Test

@@ -51,10 +51,8 @@ Na fase 6, o sucesso é a interface provar que é um produto de verdade. Quem ab
 - O login é por sessão, com cookie HttpOnly. O CSRF vai no cookie `XSRF-TOKEN` e volta no cabeçalho `X-XSRF-TOKEN`, e a resposta do login já traz o token novo.
 - O colaborador consulta o acervo, a agenda e as categorias, cuida de `/api/eu` e reserva só para si. Todo o resto é do gestor. A interface esconde o que o papel não pode, mas quem garante é a API.
 - Os erros chegam como ProblemDetail (RFC 9457), com mensagens em português e os erros de cada campo em `campos`.
-- O repositório é privado até a fase 7, e a licença é "todos os direitos reservados".
+- A licença é "todos os direitos reservados".
 - O link do QR não mostra nenhum dado sem login: pede o login e, depois de entrar, abre a página do item.
-- **Fora por enquanto:** os dados de demonstração (fase 7).
-
 ## Brand Commitments
 
 - O nome é **Patrimo**, com o subtítulo "acervo patrimonial".
@@ -64,7 +62,7 @@ Na fase 6, o sucesso é a interface provar que é um produto de verdade. Quem ab
 
 ## Evidence on Hand
 
-- Não há dados reais de empresa. Os dados de demonstração chegam na fase 7. Até lá, nada de números, clientes ou depoimentos inventados.
+- Não há dados reais de empresa. A demonstração (`compose.demo.yaml`) usa uma empresa fictícia, com e-mails `.example`. Nada de números de uso, clientes ou depoimentos inventados.
 - O README documenta a tabela da Receita, os testes e as decisões técnicas.
 
 ## Product Principles

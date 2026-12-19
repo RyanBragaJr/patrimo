@@ -94,7 +94,7 @@ public class ReservaService {
             throw new ConflitoException("O " + ativo.getCodigo() + " já está reservado de "
                     + dataHora.format(ocupante.getInicio()) + " a " + dataHora.format(ocupante.getFim())
                     + ", e cada reserva prende o item por mais " + PoliticaDeReserva.FOLGA.toMinutes()
-                    + " min depois do fim.", ReservaResponse.de(ocupante, agora));
+                    + " min depois do fim.", ReservaResponse.de(ocupante, agora).vistaPor(quem));
         }
         Reserva nova = new Reserva(ativo, pessoa, inicio, fim, PoliticaDeReserva.FOLGA,
                 Texto.limpoOuNulo(dados.observacao()));
@@ -166,7 +166,7 @@ public class ReservaService {
                 .stream().map(AtivoResponse::de).toList();
     }
 
-    public List<ReservaResponse> agenda(Long ativoId, LocalDate de) {
+    public List<ReservaResponse> agenda(Long ativoId, LocalDate de, Conta quem) {
         if (!ativos.existsById(ativoId)) {
             throw new NaoEncontradoException("Ativo " + ativoId + " não encontrado.");
         }
@@ -176,7 +176,7 @@ public class ReservaService {
         Instant fim = dia.plusDays(7).atStartOfDay(relogio.getZone()).toInstant();
         Instant agora = Instant.now(relogio);
         return reservas.agenda(ativoId, inicio, fim).stream()
-                .map(reserva -> ReservaResponse.de(reserva, agora)).toList();
+                .map(reserva -> ReservaResponse.de(reserva, agora).vistaPor(quem)).toList();
     }
 
     /** O conserto e a baixa chamam: a reserva retirada fecha sozinha, como o empréstimo (escolhas 1 e 2 do Ryan). */

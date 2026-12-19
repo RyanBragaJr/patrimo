@@ -3,7 +3,7 @@
 **Acervo patrimonial**: o sistema que uma empresa usa para controlar os seus bens, de notebooks, TVs, impressoras e celulares a móveis, eletrodomésticos, carros e motos.
 
 > [!NOTE]
-> **Fases 1 a 6 de 7 prontas.** Tudo o que o gestor e o colaborador fazem no dia a dia já está na interface em React, toda em modo escuro: o painel do dia, o acervo, a página de cada item, os movimentos (reservas, empréstimos e consertos), as pessoas com os seus acessos, o relatório do contador e a conta de cada um. Falta a fase 7: dados de demonstração, testes de ponta a ponta no navegador e acabamento.
+> **Quer ver funcionando?** Um comando do Docker sobe uma empresa fictícia já pronta, com logins de gestor e de colaborador: [Ver funcionando](#ver-funcionando).
 
 ![Painel Hoje: as saídas e devoluções do dia, com dois atrasos acesos em amarelo e, ao lado, o cartão do item escolhido, com a etiqueta e os botões de registrar a devolução e avisar a pessoa](docs/hoje.png)
 
@@ -13,7 +13,7 @@ O gestor abre o dia no computador. Na página de cada item, os botões são só 
 
 O colaborador aponta a câmera do celular para a etiqueta e reserva dali mesmo:
 
-<img src="docs/item-celular.png" width="300" alt="Página do item no celular: situação, categoria, local, modelo e o botão Reservar para mim">
+<img src="docs/item-celular.png" width="300" alt="Página de um carro no celular: situação, categoria, placa, local, modelo e o botão Reservar para mim">
 
 ## O que já funciona
 
@@ -152,6 +152,7 @@ O login é por sessão, com o Spring Security: `POST /api/login` com os campos `
 
 - A matriz fica num arquivo só ([`Permissoes.java`](src/main/java/io/github/ryanbragajr/patrimo/seguranca/Permissoes.java)), e a última regra fecha tudo o que não está nela. Um teste chama cada rota como anônimo, colaborador e gestor. Outro lista as rotas da aplicação: uma rota nova que ninguém pôs na matriz faz o build falhar.
 - **CSRF**, pensando na interface em React: o token vai no cookie `XSRF-TOKEN`, que o JavaScript lê, e volta no cabeçalho `X-XSRF-TOKEN` em todo POST, PUT e DELETE. Até o login exige o token, para outro site não conseguir logar alguém numa conta dele.
+- **O que um colega vê:** na agenda de um item e no aviso de horário ocupado, o colaborador vê quem reservou e quando. O e-mail, o setor e as observações só vão para quem fez a reserva e para o gestor.
 - O cookie da sessão é `HttpOnly` e `SameSite=Lax`. Lax, e não Strict, porque o link do QR abre no celular vindo de fora.
 - **Senhas** seguem a [NIST SP 800-63B-4](https://pages.nist.gov/800-63-4/sp800-63b.html): no mínimo 15 caracteres, sem regra de maiúscula, número ou símbolo, e sem troca periódica. Ficam em bcrypt (`{bcrypt}$2a$...`).
 - O bcrypt só lê os primeiros 72 bytes da senha. Por isso a API recusa uma senha nova com mais de 72 bytes em UTF-8 (cada letra com acento conta 2), em vez de cortar o resto em silêncio.
@@ -165,7 +166,7 @@ O login é por sessão, com o Spring Security: `POST /api/login` com os campos `
   - a NIST manda desativar a senha depois de 100 erros seguidos. Aqui há só a espera, para ninguém conseguir trancar o gestor de fora.
 - **Fica para depois**:
   - o segundo fator e o "esqueci minha senha" por e-mail;
-  - esconder do colaborador o valor de compra dos itens.
+  - tirar da resposta da API ao colaborador o valor de compra e o número de série dos itens. A interface já não mostra os dois.
 
 ## Ver funcionando
 
@@ -201,6 +202,8 @@ Na primeira subida, o Patrimo cria o gestor `admin@patrimo.local` com uma senha 
 ```bash
 docker compose logs app | grep "Primeiro acesso"
 ```
+
+A porta abre só nesta máquina (`127.0.0.1`). Para usar na rede da empresa, com o celular lendo as etiquetas, ponha na frente um proxy com HTTPS que mande o cabeçalho `X-Forwarded-Proto` e suba o app com `SERVER_FORWARD_HEADERS_STRATEGY=native`: assim os cookies saem como `Secure`. Troque também o endereço que vai no QR (`PATRIMO_ETIQUETA_ENDERECO`).
 
 Entre na interface com esse e-mail e essa senha, e troque a senha em Minha conta (o seu nome, no topo). Para testar a API pelo Swagger, entre antes em `POST /api/login` ("Try it out", e-mail e senha): o Swagger devolve o token de CSRF sozinho.
 
@@ -238,7 +241,7 @@ Na imagem Docker, o build do Vite entra no jar, e o próprio Spring entrega a in
 | Interface | Vitest, Testing Library, axe-core | quem abre o QR sem login entra e volta para o item; a linha atrasada fica acesa até o "Visto"; se o item troca de mãos com o formulário aberto, a devolução não entra no empréstimo de outra pessoa; o token de CSRF só vai em quem escreve; nenhuma tela com erro de acessibilidade |
 | Navegador | Playwright, axe-core, a demonstração inteira no Docker | o colaborador abre o QR no celular, entra, reserva e cancela; duas pessoas pedem o mesmo horário; quem perde o acesso cai no login no clique seguinte; todas as telas com o contraste de verdade e sem erro no console |
 
-A API tem 367 testes, com 99% das linhas e 94% dos ramos cobertos (JaCoCo), a interface tem 68, e mais 8 usam o sistema inteiro num navegador. O CI roda tudo a cada push.
+A API tem 368 testes, com 99% das linhas e 94% dos ramos cobertos (JaCoCo), a interface tem 68, e mais 8 usam o sistema inteiro num navegador. O CI roda tudo a cada push.
 
 Os relógios dos testes de unidade são parados (`Clock.fixed`). Um deles marca 23h de 10/03 em São Paulo, que já é 11/03 no servidor (UTC), e confere que um empréstimo que vence no dia 10 ainda não aparece como atrasado.
 
@@ -249,10 +252,6 @@ Os testes no navegador também pagaram o próprio custo no primeiro dia: quando 
 ## Stack
 
 Java 21 · Spring Boot 4.2 (Web MVC, Data JPA, Validation, Security) · PostgreSQL 19 · Flyway · springdoc-openapi · ZXing · React 19 · TypeScript · Vite · TanStack Query · JUnit 5 · Testcontainers · JaCoCo · Vitest · Testing Library · Playwright · axe-core · Docker · GitHub Actions
-
-## Próxima fase
-
-7. Dados de demonstração, testes de ponta a ponta no navegador, limite de tentativas de login e acabamento
 
 ## Licença
 

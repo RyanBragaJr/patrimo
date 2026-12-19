@@ -75,7 +75,7 @@ class ReservaController {
 
     @GetMapping("/api/ativos/{id}/agenda")
     List<ReservaResponse> agenda(@PathVariable Long id,
-            @RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE) LocalDate de) {
-        return servico.agenda(id, de);
+            @RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE) LocalDate de, @AuthenticationPrincipal Conta eu) {
+        return servico.agenda(id, de, eu);
     }
 }
